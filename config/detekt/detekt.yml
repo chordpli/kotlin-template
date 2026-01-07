@@ -1,0 +1,59 @@
+# Detekt 2.0 Configuration
+# Uses default rules with minimal customization
+# Run `./gradlew detektGenerateConfig` to see all available options
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  active: true
+  CognitiveComplexMethod:
+    active: true
+  CyclomaticComplexMethod:
+    active: true
+  LongMethod:
+    active: true
+  LongParameterList:
+    active: true
+  NestedBlockDepth:
+    active: true
+  TooManyFunctions:
+    active: true
+
+coroutines:
+  active: true
+
+empty-blocks:
+  active: true
+
+exceptions:
+  active: true
+
+naming:
+  active: true
+
+performance:
+  active: true
+
+potential-bugs:
+  active: true
+
+style:
+  active: true
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'print does not allow easy log level management.'
+        value: 'kotlin.io.print'
+      - reason: 'println does not allow easy log level management.'
+        value: 'kotlin.io.println'
+  MagicNumber:
+    active: true
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreEnums: true
+  MaxLineLength:
+    active: true
+  WildcardImport:
+    active: true
