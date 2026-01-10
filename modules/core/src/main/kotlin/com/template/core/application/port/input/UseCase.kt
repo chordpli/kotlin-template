@@ -1,65 +1,65 @@
 package com.template.core.application.port.input
 
 /**
- * Marker interface for use case commands.
+ * 유스케이스 커맨드를 위한 마커 인터페이스.
  *
- * Commands represent the intention to change the state of the system.
- * They should be:
- * - Immutable
- * - Self-validating
- * - Named after the action (e.g., CreateUserCommand)
+ * 커맨드는 시스템 상태를 변경하려는 의도를 나타냅니다.
+ * 커맨드는 다음과 같은 특성을 가져야 합니다:
+ * - 불변(Immutable)
+ * - 자가 검증(Self-validating)
+ * - 행위에 따른 명명 (예: CreateUserCommand)
  */
 interface Command
 
 /**
- * Marker interface for use case queries.
+ * 유스케이스 쿼리를 위한 마커 인터페이스.
  *
- * Queries represent the intention to read data without side effects.
- * They should be:
- * - Immutable
- * - Named after what is being retrieved (e.g., GetUserByIdQuery)
+ * 쿼리는 부작용 없이 데이터를 읽으려는 의도를 나타냅니다.
+ * 쿼리는 다음과 같은 특성을 가져야 합니다:
+ * - 불변(Immutable)
+ * - 조회 대상에 따른 명명 (예: GetUserByIdQuery)
  */
 interface Query
 
 /**
- * Input port for command use cases (write operations).
+ * 커맨드 유스케이스(쓰기 연산)를 위한 입력 포트.
  *
- * Commands change system state and may return a result.
+ * 커맨드는 시스템 상태를 변경하고 결과를 반환할 수 있습니다.
  *
- * @param C The command type
- * @param R The result type
+ * @param C 커맨드 타입
+ * @param R 결과 타입
  */
 interface UseCase<in C : Command, out R> {
     /**
-     * Executes the command and returns the result.
+     * 커맨드를 실행하고 결과를 반환합니다.
      */
     fun execute(command: C): R
 }
 
 /**
- * Input port for query use cases (read operations).
+ * 쿼리 유스케이스(읽기 연산)를 위한 입력 포트.
  *
- * Queries retrieve data without side effects.
+ * 쿼리는 부작용 없이 데이터를 조회합니다.
  *
- * @param Q The query type
- * @param R The result type
+ * @param Q 쿼리 타입
+ * @param R 결과 타입
  */
 interface QueryUseCase<in Q : Query, out R> {
     /**
-     * Executes the query and returns the result.
+     * 쿼리를 실행하고 결과를 반환합니다.
      */
     fun execute(query: Q): R
 }
 
 /**
- * Suspending version of UseCase for async operations.
+ * 비동기 연산을 위한 suspend 버전의 UseCase.
  */
 interface SuspendingUseCase<in C : Command, out R> {
     suspend fun execute(command: C): R
 }
 
 /**
- * Suspending version of QueryUseCase for async operations.
+ * 비동기 연산을 위한 suspend 버전의 QueryUseCase.
  */
 interface SuspendingQueryUseCase<in Q : Query, out R> {
     suspend fun execute(query: Q): R

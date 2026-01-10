@@ -15,13 +15,12 @@ plugins {
 dependencies {
     // Project modules
     "api"(projects.modules.common)
+    "api"(projects.modules.commonJpa) // JPA auditing, base entities
     "api"(projects.modules.core)
 
     // Kotlin
     "implementation"(libs.bundles.kotlin.core)
-
-    // Spring Data JPA
-    "api"(libs.spring.boot.starter.data.jpa)
+    "implementation"(libs.kotlinx.coroutines.core)
 
     // QueryDSL
     "implementation"(libs.bundles.querydsl)
@@ -35,6 +34,7 @@ dependencies {
     // kapt needs access to project module classes for stub generation
     "kapt"(projects.modules.core)
     "kapt"(projects.modules.common)
+    "kapt"(projects.modules.commonJpa)
 
     // Logging
     "implementation"(libs.bundles.logging)

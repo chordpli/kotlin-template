@@ -6,24 +6,27 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * String extensions
+ * String 확장 함수
  */
 fun String.toSlug(): String =
-    this.lowercase()
+    this
+        .lowercase()
         .replace(Regex("[^a-z0-9\\s-]"), "")
         .replace(Regex("\\s+"), "-")
         .replace(Regex("-+"), "-")
         .trim('-')
 
-fun String.truncate(maxLength: Int, suffix: String = "..."): String =
-    if (length <= maxLength) this else take(maxLength - suffix.length) + suffix
+fun String.truncate(
+    maxLength: Int,
+    suffix: String = "...",
+): String = if (length <= maxLength) this else take(maxLength - suffix.length) + suffix
 
 fun String?.orEmpty(): String = this ?: ""
 
 fun String?.isNotNullOrBlank(): Boolean = !this.isNullOrBlank()
 
 /**
- * Collection extensions
+ * Collection 확장 함수
  */
 inline fun <T> Iterable<T>.sumByLong(selector: (T) -> Long): Long {
     var sum = 0L
@@ -40,14 +43,14 @@ fun <T> List<T>.secondOrNull(): T? = if (size >= 2) this[1] else null
 fun <T> List<T>.takeIfNotEmpty(): List<T>? = ifEmpty { null }
 
 /**
- * Nullable extensions
+ * Nullable 확장 함수
  */
 inline fun <T, R> T?.ifNotNull(block: (T) -> R): R? = this?.let(block)
 
 inline fun <T> T?.orElse(default: () -> T): T = this ?: default()
 
 /**
- * Boolean extensions
+ * Boolean 확장 함수
  */
 inline fun Boolean.ifTrue(block: () -> Unit): Boolean {
     if (this) block()
@@ -60,21 +63,21 @@ inline fun Boolean.ifFalse(block: () -> Unit): Boolean {
 }
 
 /**
- * Time extensions
+ * 시간 확장 함수
  */
 fun Instant.toLocalDateTime(zoneId: ZoneId = ZoneId.systemDefault()): LocalDateTime =
     LocalDateTime.ofInstant(this, zoneId)
 
-fun LocalDateTime.toInstant(zoneId: ZoneId = ZoneId.systemDefault()): Instant =
-    this.atZone(zoneId).toInstant()
+fun LocalDateTime.toInstant(zoneId: ZoneId = ZoneId.systemDefault()): Instant = this.atZone(zoneId).toInstant()
 
 fun Instant.format(pattern: String = "yyyy-MM-dd HH:mm:ss"): String =
-    DateTimeFormatter.ofPattern(pattern)
+    DateTimeFormatter
+        .ofPattern(pattern)
         .withZone(ZoneId.systemDefault())
         .format(this)
 
 /**
- * Try/Catch extensions
+ * Try/Catch 확장 함수
  */
 inline fun <T> runCatchingOrNull(block: () -> T): T? =
     try {

@@ -1,0 +1,212 @@
+spring:
+  application:
+    name: kotlin-template-service
+
+  profiles:
+    active: local
+
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:template;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  level:
+    root: INFO
+    com.template: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
+
+# Application Configuration
+app:
+  # Event publisher: spring (default) | kafka-direct | outbox | outbox-kafka
+  event:
+    publisher: spring
+
+  # Outbox Pattern Configuration
+  outbox:
+    enabled: true
+    batch-size: 100
+    retention-days: 7
+    poll-interval-ms: 5000
+    retry-interval-ms: 60000
+    cleanup-interval-ms: 3600000
+
+  # Kafka Topic Configuration
+  kafka:
+    auto-create-topics: false
+    topic-prefix: com.template
+    partitions: 3
+    replication-factor: 1
+    dead-letter-suffix: .DLT
+
+  # Redis Configuration
+  redis:
+    enabled: false  # Disabled in local profile (no Redis required)
+    key-prefix: template
+    default-ttl: 1h
+    cache-ttl:
+      users: 30m
+      sessions: 24h
+    lock:
+      default-timeout: 30s
+      retry-interval: 100ms
+      max-retries: 3
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/template
+    username: template
+    password: template
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  h2:
+    console:
+      enabled: false
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: ${spring.application.name}-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.template.*
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+app:
+  event:
+    publisher: outbox-kafka
+  kafka:
+    auto-create-topics: true
+  redis:
+    enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:template}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  h2:
+    console:
+      enabled: false
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: ${spring.application.name}-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.template.*
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+logging:
+  level:
+    root: INFO
+    com.template: INFO
+    org.hibernate.SQL: WARN
+
+app:
+  event:
+    publisher: outbox-kafka
+  outbox:
+    enabled: true
+    batch-size: 200
+    retention-days: 30
+    poll-interval-ms: 1000
+    retry-interval-ms: 30000
+    cleanup-interval-ms: 86400000
+  kafka:
+    auto-create-topics: false
+    partitions: ${KAFKA_PARTITIONS:6}
+    replication-factor: ${KAFKA_REPLICATION_FACTOR:3}
+  redis:
+    enabled: true
+    default-ttl: ${REDIS_DEFAULT_TTL:2h}
+    cache-ttl:
+      users: ${REDIS_CACHE_TTL_USERS:1h}
+      sessions: ${REDIS_CACHE_TTL_SESSIONS:24h}

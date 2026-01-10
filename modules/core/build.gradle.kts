@@ -11,6 +11,7 @@
 plugins {
     `java-library`
     id("template.library-conventions")
+    id("template.kotlin-conventions")
 }
 
 afterEvaluate {
@@ -25,14 +26,17 @@ dependencies {
 
     // Kotlin
     "implementation"(libs.bundles.kotlin.core)
-
-    // Spring Framework (non-Boot, lightweight) - only for @Service, @Transactional
-    "implementation"(libs.bundles.spring.core)
+    "implementation"(libs.kotlinx.coroutines.core)
 
     // Logging
     "implementation"(libs.bundles.logging)
 
+    // CloudEvents 1.0
+    "api"(libs.cloudevents.core)
+    "api"(libs.cloudevents.json.jackson)
+
     // Testing
     "testImplementation"(libs.bundles.testing.unit)
+    "testImplementation"(libs.kotlinx.coroutines.test)
     "testRuntimeOnly"(libs.junit.platform.launcher)
 }

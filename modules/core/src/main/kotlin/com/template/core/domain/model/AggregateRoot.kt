@@ -1,6 +1,7 @@
 package com.template.core.domain.model
 
 import com.template.core.domain.event.DomainEvent
+import kotlin.jvm.Transient
 
 /**
  * Marker interface for aggregate roots.
@@ -10,12 +11,13 @@ import com.template.core.domain.event.DomainEvent
  * allowed to hold references to.
  *
  * Aggregates:
- * - Have a unique identity
+ * - Have a unique identity (extends Entity<ID>)
  * - Can emit domain events
  * - Enforce business invariants
+ *
+ * @param ID The type of the aggregate's identifier
  */
-interface AggregateRoot {
-
+interface AggregateRoot<ID> : Entity<ID> {
     /**
      * Returns domain events that have occurred within this aggregate.
      * Events should be cleared after being published.
@@ -30,22 +32,25 @@ interface AggregateRoot {
 
 /**
  * Base implementation of AggregateRoot with event management.
+ *
+ * Subclasses must provide the [id] property.
+ *
+ * @param ID The type of the aggregate's identifier
  */
-abstract class AbstractAggregateRoot : AggregateRoot {
-
+abstract class AbstractAggregateRoot<ID> : AggregateRoot<ID> {
     @Transient
-    private val _domainEvents: MutableList<DomainEvent> = mutableListOf()
+    private val recordedEvents: MutableList<DomainEvent> = mutableListOf()
 
-    override fun domainEvents(): List<DomainEvent> = _domainEvents.toList()
+    override fun domainEvents(): List<DomainEvent> = recordedEvents.toList()
 
     override fun clearDomainEvents() {
-        _domainEvents.clear()
+        recordedEvents.clear()
     }
 
     /**
      * Registers a domain event to be published.
      */
     protected fun registerEvent(event: DomainEvent) {
-        _domainEvents.add(event)
+        recordedEvents.add(event)
     }
 }

@@ -7,6 +7,7 @@
 plugins {
     `java-library`
     id("template.library-conventions")
+    id("template.kotlin-conventions")
 }
 
 dependencies {
@@ -19,6 +20,15 @@ dependencies {
     // Jakarta APIs (common annotations)
     "api"(libs.jakarta.annotation.api)
     "api"(libs.jakarta.validation.api)
+
+    // ID Generation (TSID)
+    "api"(libs.hypersistence.tsid)
+
+    // Spring Web (optional, for web extension functions)
+    "compileOnly"(libs.spring.boot.starter.web)
+
+    // Spring TX (optional, for exception handling)
+    "compileOnly"(libs.spring.tx)
 
     // Testing
     "testImplementation"(libs.bundles.testing.unit)
