@@ -49,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController
  */
 @RestController
 @RequestMapping(ApiVersionPaths.V1 + "/users")
-@Tag(name = "Users", description = "User command operations")
+@Tag(name = "Users", description = "사용자 명령 작업")
 class UserCommandController(
     private val createUserUseCase: CreateUserUseCase,
     private val updateUserUseCase: UpdateUserUseCase,
@@ -61,7 +61,7 @@ class UserCommandController(
     override val apiVersion: SupportedApiVersion = SupportedApiVersion.V1
 
     @PostMapping
-    @Operation(summary = "Create a new user")
+    @Operation(summary = "새 사용자 생성")
     fun createUser(
         @Valid @RequestBody request: CreateUserRequest,
     ): ResponseEntity<Any> =
@@ -77,7 +77,7 @@ class UserCommandController(
     // ========== /me 엔드포인트 (현재 사용자 작업) ==========
 
     @PutMapping("/me")
-    @Operation(summary = "Update current user's profile")
+    @Operation(summary = "현재 사용자 프로필 수정")
     fun updateMyProfile(
         @CurrentUserId userId: Long,
         @Valid @RequestBody request: UpdateUserRequest,
@@ -92,7 +92,7 @@ class UserCommandController(
             ).toResponseEntity { UserResponse.from(it) }
 
     @PatchMapping("/me/email")
-    @Operation(summary = "Change current user's email")
+    @Operation(summary = "현재 사용자 이메일 변경")
     fun changeMyEmail(
         @CurrentUserId userId: Long,
         @Valid @RequestBody request: ChangeEmailRequest,
@@ -106,7 +106,7 @@ class UserCommandController(
             ).toResponseEntity { UserResponse.from(it) }
 
     @DeleteMapping("/me")
-    @Operation(summary = "Delete current user's account")
+    @Operation(summary = "현재 사용자 계정 삭제")
     fun deleteMyAccount(
         @CurrentUserId userId: Long,
     ): ResponseEntity<Any> =
@@ -117,7 +117,7 @@ class UserCommandController(
     // ========== 관리자 엔드포인트 (사용자 ID 기반) ==========
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update user profile")
+    @Operation(summary = "사용자 프로필 수정")
     fun updateUser(
         @PathVariable id: Long,
         @Valid @RequestBody request: UpdateUserRequest,
@@ -132,7 +132,7 @@ class UserCommandController(
             ).toResponseEntity { UserResponse.from(it) }
 
     @PatchMapping("/{id}/email")
-    @Operation(summary = "Change user email")
+    @Operation(summary = "사용자 이메일 변경")
     fun changeEmail(
         @PathVariable id: Long,
         @Valid @RequestBody request: ChangeEmailRequest,
@@ -146,7 +146,7 @@ class UserCommandController(
             ).toResponseEntity { UserResponse.from(it) }
 
     @PostMapping("/{id}/activate")
-    @Operation(summary = "Activate user account")
+    @Operation(summary = "사용자 계정 활성화")
     fun activateUser(
         @PathVariable id: Long,
     ): ResponseEntity<Any> =
@@ -155,7 +155,7 @@ class UserCommandController(
             .toResponseEntity { UserResponse.from(it) }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate user account")
+    @Operation(summary = "사용자 계정 비활성화")
     fun deactivateUser(
         @PathVariable id: Long,
     ): ResponseEntity<Any> =
@@ -164,7 +164,7 @@ class UserCommandController(
             .toResponseEntity { UserResponse.from(it) }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete user")
+    @Operation(summary = "사용자 삭제")
     fun deleteUser(
         @PathVariable id: Long,
     ): ResponseEntity<Any> =

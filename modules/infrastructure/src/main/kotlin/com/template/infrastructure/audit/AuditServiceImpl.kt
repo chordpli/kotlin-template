@@ -11,9 +11,9 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * Implementation of AuditService using JPA persistence.
+ * JPA 영속화를 사용하는 AuditService 구현체.
  *
- * Provides both synchronous and asynchronous audit logging capabilities.
+ * 동기 및 비동기 감사 로깅 기능을 제공합니다.
  */
 @Service
 class AuditServiceImpl(
@@ -36,7 +36,7 @@ class AuditServiceImpl(
         val saved = auditLogRepository.save(entity)
 
         log.debug(
-            "Audit log created: action={}, entityType={}, entityId={}, performedBy={}",
+            "감사 로그 생성됨: action={}, entityType={}, entityId={}, performedBy={}",
             request.action,
             request.entityType,
             request.entityId,
@@ -53,7 +53,7 @@ class AuditServiceImpl(
             log(request)
         } catch (e: Exception) {
             log.error(
-                "Failed to create async audit log: action={}, entityType={}, entityId={}, error={}",
+                "비동기 감사 로그 생성 실패: action={}, entityType={}, entityId={}, error={}",
                 request.action,
                 request.entityType,
                 request.entityId,

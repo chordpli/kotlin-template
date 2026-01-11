@@ -7,15 +7,15 @@ import com.template.user.domain.vo.UserName
 import org.springframework.stereotype.Component
 
 /**
- * Mapper between User domain model and UserJpaEntity.
+ * User 도메인 모델과 UserJpaEntity 간의 매퍼.
  *
- * Keeps domain model independent of persistence concerns.
+ * 도메인 모델을 영속성 관심사로부터 독립적으로 유지합니다.
  */
 @Component
 class UserMapper {
     /**
-     * Converts a domain User to a JPA entity for persistence.
-     * The domain-generated TSID is passed directly to the entity.
+     * 도메인 User를 영속성을 위한 JPA 엔티티로 변환합니다.
+     * 도메인에서 생성된 TSID가 엔티티로 직접 전달됩니다.
      */
     fun toEntity(user: User): UserJpaEntity =
         UserJpaEntity(
@@ -28,7 +28,7 @@ class UserMapper {
         )
 
     /**
-     * Updates an existing JPA entity from a domain User.
+     * 도메인 User로부터 기존 JPA 엔티티를 업데이트합니다.
      */
     fun updateEntity(
         entity: UserJpaEntity,
@@ -43,7 +43,7 @@ class UserMapper {
     }
 
     /**
-     * Converts a JPA entity to a domain User.
+     * JPA 엔티티를 도메인 User로 변환합니다.
      */
     fun toDomain(entity: UserJpaEntity): User =
         User.reconstitute(
@@ -56,7 +56,7 @@ class UserMapper {
         )
 
     /**
-     * Converts a list of JPA entities to domain Users.
+     * JPA 엔티티 리스트를 도메인 User 리스트로 변환합니다.
      */
     fun toDomainList(entities: List<UserJpaEntity>): List<User> = entities.map { toDomain(it) }
 }

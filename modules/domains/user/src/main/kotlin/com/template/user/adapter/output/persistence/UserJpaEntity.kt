@@ -18,13 +18,13 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.Instant
 
 /**
- * JPA entity for User persistence.
+ * 사용자 영속성을 위한 JPA 엔티티.
  *
- * This is an infrastructure concern, separate from the domain model.
- * Use UserMapper to convert between domain and persistence models.
+ * 도메인 모델과 분리된 인프라스트럭처 관심사입니다.
+ * 도메인과 영속성 모델 간 변환에는 UserMapper를 사용하세요.
  *
- * Note: ID is passed from the domain layer (TSID generated in domain).
- * Audit fields are managed by JPA EntityListeners.
+ * 참고: ID는 도메인 계층에서 전달됩니다 (도메인에서 TSID 생성).
+ * 감사 필드는 JPA EntityListeners에 의해 관리됩니다.
  */
 @Entity
 @Table(
@@ -51,7 +51,7 @@ class UserJpaEntity(
     @Column
     var lastLoginAt: Instant? = null,
 ) {
-    // Audit fields
+    // 감사 필드
     @CreatedDate
     @Column(nullable = false, updatable = false)
     var createdAt: Instant = Instant.now()
@@ -72,14 +72,14 @@ class UserJpaEntity(
     var updatedBy: Long = 0
         protected set
 
-    // Optimistic locking - JPA automatically increments on update
-    // Throws OptimisticLockException on concurrent modification
+    // 낙관적 잠금 - JPA가 업데이트 시 자동으로 증가시킴
+    // 동시 수정 시 OptimisticLockException을 던짐
     @Version
     @Column(nullable = false)
     var version: Long = 0
         protected set
 
-    // Soft Delete fields
+    // 소프트 삭제 필드
     @Column
     var deletedAt: Instant? = null
 

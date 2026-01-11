@@ -7,7 +7,7 @@ import com.template.user.domain.error.UserError
 import com.template.user.domain.model.User
 
 /**
- * Command to update user profile.
+ * 사용자 프로필을 업데이트하기 위한 커맨드.
  */
 data class UpdateUserCommand(
     val userId: Long,
@@ -22,7 +22,7 @@ data class UpdateUserCommand(
 }
 
 /**
- * Command to change user email.
+ * 사용자 이메일을 변경하기 위한 커맨드.
  */
 data class ChangeUserEmailCommand(
     val userId: Long,
@@ -35,7 +35,7 @@ data class ChangeUserEmailCommand(
 }
 
 /**
- * Command to activate a user.
+ * 사용자를 활성화하기 위한 커맨드.
  */
 data class ActivateUserCommand(
     val userId: Long,
@@ -46,7 +46,7 @@ data class ActivateUserCommand(
 }
 
 /**
- * Command to deactivate a user.
+ * 사용자를 비활성화하기 위한 커맨드.
  */
 data class DeactivateUserCommand(
     val userId: Long,
@@ -57,7 +57,7 @@ data class DeactivateUserCommand(
 }
 
 /**
- * Command to delete a user.
+ * 사용자를 삭제하기 위한 커맨드.
  */
 data class DeleteUserCommand(
     val userId: Long,
@@ -68,46 +68,46 @@ data class DeleteUserCommand(
 }
 
 /**
- * Use case for updating user profile.
+ * 사용자 프로필을 업데이트하는 유스케이스.
  *
- * Returns Result to explicitly handle:
- * - Success: Updated user
- * - Failure: NotFound, ValidationError
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: 업데이트된 사용자
+ * - 실패: 사용자 찾을 수 없음, 유효성 검사 에러
  */
 interface UpdateUserUseCase : UseCase<UpdateUserCommand, Result<User, UserError>>
 
 /**
- * Use case for changing user email.
+ * 사용자 이메일을 변경하는 유스케이스.
  *
- * Returns Result to explicitly handle:
- * - Success: User with changed email
- * - Failure: NotFound, DuplicateEmail
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: 이메일이 변경된 사용자
+ * - 실패: 사용자 찾을 수 없음, 이메일 중복
  */
 interface ChangeUserEmailUseCase : UseCase<ChangeUserEmailCommand, Result<User, UserError>>
 
 /**
- * Use case for activating a user.
+ * 사용자를 활성화하는 유스케이스.
  *
- * Returns Result to explicitly handle:
- * - Success: Activated user
- * - Failure: NotFound, InvalidStatusTransition
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: 활성화된 사용자
+ * - 실패: 사용자 찾을 수 없음, 잘못된 상태 전이
  */
 interface ActivateUserUseCase : UseCase<ActivateUserCommand, Result<User, UserError>>
 
 /**
- * Use case for deactivating a user.
+ * 사용자를 비활성화하는 유스케이스.
  *
- * Returns Result to explicitly handle:
- * - Success: Deactivated user
- * - Failure: NotFound, InvalidStatusTransition
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: 비활성화된 사용자
+ * - 실패: 사용자 찾을 수 없음, 잘못된 상태 전이
  */
 interface DeactivateUserUseCase : UseCase<DeactivateUserCommand, Result<User, UserError>>
 
 /**
- * Use case for deleting a user.
+ * 사용자를 삭제하는 유스케이스.
  *
- * Returns Result to explicitly handle:
- * - Success: Unit
- * - Failure: NotFound, OperationNotAllowed
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: Unit
+ * - 실패: 사용자 찾을 수 없음, 허용되지 않는 작업
  */
 interface DeleteUserUseCase : UseCase<DeleteUserCommand, Result<Unit, UserError>>

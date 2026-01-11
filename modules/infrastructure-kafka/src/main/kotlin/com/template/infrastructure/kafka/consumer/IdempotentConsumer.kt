@@ -8,19 +8,19 @@ import java.time.Instant
 private val logger = KotlinLogging.logger {}
 
 /**
- * Abstract base for idempotent event consumers.
+ * 멱등성 이벤트 컨슈머를 위한 추상 베이스 클래스.
  *
- * Ensures each event is processed exactly once by tracking processed event IDs.
- * Uses a pluggable [IdempotencyStore] for persistence.
+ * 처리된 이벤트 ID를 추적하여 각 이벤트가 정확히 한 번만 처리되도록 보장합니다.
+ * 영속성을 위해 플러그인 가능한 [IdempotencyStore]를 사용합니다.
  *
- * ## How it works
+ * ## 동작 방식
  *
- * 1. Before processing, checks if event ID exists in the store
- * 2. If exists, skips processing (already handled)
- * 3. If not exists, processes the event
- * 4. After successful processing, marks event ID as processed
+ * 1. 처리 전, 이벤트 ID가 저장소에 존재하는지 확인
+ * 2. 존재하면, 처리를 건너뜀 (이미 처리됨)
+ * 3. 존재하지 않으면, 이벤트를 처리
+ * 4. 성공적인 처리 후, 이벤트 ID를 처리됨으로 표시
  *
- * ## Usage
+ * ## 사용법
  *
  * ```kotlin
  * @Component
@@ -31,28 +31,28 @@ private val logger = KotlinLogging.logger {}
  *     override val eventType = "com.template.payment.payment-completed"
  *
  *     override suspend fun processEvent(event: PaymentCompletedEvent, metadata: EventMetadata) {
- *         // This will only execute once per unique event ID
+ *         // 고유 이벤트 ID당 한 번만 실행됨
  *         paymentService.confirmPayment(event.paymentId)
  *     }
  * }
  * ```
  *
- * @param E The domain event type
+ * @param E 도메인 이벤트 타입
  * @see IdempotencyStore
  */
 abstract class IdempotentDomainEventConsumer<E : DomainEvent>(
     private val idempotencyStore: IdempotencyStore,
 ) : DomainEventConsumer<E>() {
     /**
-     * How long to retain processed event IDs.
-     * Override to customize retention period.
+     * 처리된 이벤트 ID를 보관할 기간.
+     * 보관 기간을 커스터마이즈하려면 오버라이드하세요.
      */
     open val retentionPeriod: Duration = Duration.ofDays(7)
 
     /**
-     * Processes the event if not already processed.
+     * 아직 처리되지 않은 이벤트를 처리합니다.
      *
-     * Implement your business logic here instead of [handleEvent].
+     * [handleEvent] 대신 여기에 비즈니스 로직을 구현하세요.
      */
     abstract suspend fun processEvent(
         event: E,
@@ -60,12 +60,12 @@ abstract class IdempotentDomainEventConsumer<E : DomainEvent>(
     )
 
     /**
-     * Called when a duplicate event is detected.
+     * 중복 이벤트가 감지되었을 때 호출됩니다.
      *
-     * Override for custom duplicate handling (e.g., logging, metrics).
+     * 커스텀 중복 처리를 위해 오버라이드하세요 (예: 로깅, 메트릭).
      */
     open suspend fun onDuplicate(metadata: EventMetadata) {
-        logger.debug { "Skipping duplicate event: type=$eventType, id=${metadata.eventId}" }
+        logger.debug { "중복 이벤트 건너뜀: type=$eventType, id=${metadata.eventId}" }
     }
 
     final override suspend fun handleEvent(
@@ -75,52 +75,52 @@ abstract class IdempotentDomainEventConsumer<E : DomainEvent>(
         val eventId = metadata.eventId
         val consumerKey = "$consumerGroup:$eventId"
 
-        // Check if already processed
+        // 이미 처리되었는지 확인
         if (idempotencyStore.isProcessed(consumerKey)) {
             onDuplicate(metadata)
             return
         }
 
         try {
-            // Process the event
+            // 이벤트 처리
             processEvent(event, metadata)
 
-            // Mark as processed
+            // 처리됨으로 표시
             idempotencyStore.markProcessed(consumerKey, retentionPeriod)
 
-            logger.debug { "Processed event: type=$eventType, id=$eventId" }
+            logger.debug { "이벤트 처리됨: type=$eventType, id=$eventId" }
         } catch (e: Exception) {
-            // Don't mark as processed on failure
-            logger.error(e) { "Failed to process event: type=$eventType, id=$eventId" }
+            // 실패 시 처리됨으로 표시하지 않음
+            logger.error(e) { "이벤트 처리 실패: type=$eventType, id=$eventId" }
             throw e
         }
     }
 }
 
 /**
- * Store for tracking processed event IDs.
+ * 처리된 이벤트 ID를 추적하기 위한 저장소.
  *
- * Implementations can use various backends:
- * - Redis (recommended for distributed systems)
- * - Database
- * - In-memory (for testing only)
+ * 다양한 백엔드를 사용한 구현이 가능합니다:
+ * - Redis (분산 시스템에 권장)
+ * - 데이터베이스
+ * - 인메모리 (테스트 전용)
  *
  * @see InMemoryIdempotencyStore
  */
 interface IdempotencyStore {
     /**
-     * Checks if an event ID has been processed.
+     * 이벤트 ID가 처리되었는지 확인합니다.
      *
-     * @param key Unique key (usually consumer-group:event-id)
-     * @return true if the event has been processed
+     * @param key 고유 키 (보통 consumer-group:event-id)
+     * @return 이벤트가 처리되었으면 true
      */
     suspend fun isProcessed(key: String): Boolean
 
     /**
-     * Marks an event ID as processed.
+     * 이벤트 ID를 처리됨으로 표시합니다.
      *
-     * @param key Unique key
-     * @param ttl How long to retain this marker
+     * @param key 고유 키
+     * @param ttl 이 마커를 보관할 기간
      */
     suspend fun markProcessed(
         key: String,
@@ -128,20 +128,20 @@ interface IdempotencyStore {
     )
 
     /**
-     * Removes a processed marker.
+     * 처리됨 마커를 제거합니다.
      *
-     * Useful for testing or manual intervention.
+     * 테스트나 수동 개입에 유용합니다.
      *
-     * @param key Unique key
+     * @param key 고유 키
      */
     suspend fun remove(key: String)
 }
 
 /**
- * In-memory implementation of [IdempotencyStore].
+ * [IdempotencyStore]의 인메모리 구현.
  *
- * **For testing only** - not suitable for production as it doesn't
- * persist across restarts or work in distributed environments.
+ * **테스트 전용** - 재시작 시 영속성이 유지되지 않고
+ * 분산 환경에서 동작하지 않아 운영 환경에 적합하지 않습니다.
  */
 class InMemoryIdempotencyStore : IdempotencyStore {
     private val store = mutableMapOf<String, Instant>()
@@ -167,23 +167,23 @@ class InMemoryIdempotencyStore : IdempotencyStore {
     }
 
     /**
-     * Clears all stored entries.
-     * Useful for testing.
+     * 저장된 모든 항목을 지웁니다.
+     * 테스트에 유용합니다.
      */
     fun clear() {
         store.clear()
     }
 
     /**
-     * Returns the number of stored entries.
+     * 저장된 항목 수를 반환합니다.
      */
     fun size(): Int = store.size
 }
 
 /**
- * Decorator that adds idempotency to any [DomainEventConsumer].
+ * 모든 [DomainEventConsumer]에 멱등성을 추가하는 데코레이터.
  *
- * Use when you can't extend [IdempotentDomainEventConsumer]:
+ * [IdempotentDomainEventConsumer]를 상속할 수 없을 때 사용하세요:
  *
  * ```kotlin
  * @Bean
@@ -208,7 +208,7 @@ class IdempotencyDecorator<E : DomainEvent>(
         val key = "$consumerGroup:${metadata.eventId}"
 
         if (idempotencyStore.isProcessed(key)) {
-            logger.debug { "Skipping duplicate event: type=$eventType, id=${metadata.eventId}" }
+            logger.debug { "중복 이벤트 건너뜀: type=$eventType, id=${metadata.eventId}" }
             return
         }
 

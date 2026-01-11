@@ -6,14 +6,14 @@ import com.template.user.domain.vo.UserId
 import com.template.user.domain.vo.UserStatus
 
 /**
- * Sealed hierarchy for user domain errors.
+ * 사용자 도메인 에러의 봉인된 계층 구조.
  *
- * Used with Result type for explicit, functional error handling.
- * Each error contains structured data for programmatic handling.
+ * 명시적이고 함수형 에러 처리를 위해 Result 타입과 함께 사용됩니다.
+ * 각 에러는 프로그래밍 방식의 처리를 위한 구조화된 데이터를 포함합니다.
  */
 sealed interface UserError : DomainError {
     /**
-     * User was not found by the given ID.
+     * 주어진 ID로 사용자를 찾을 수 없음.
      */
     data class NotFound(
         val userId: UserId,
@@ -23,7 +23,7 @@ sealed interface UserError : DomainError {
     }
 
     /**
-     * User was not found by the given email.
+     * 주어진 이메일로 사용자를 찾을 수 없음.
      */
     data class NotFoundByEmail(
         val email: Email,
@@ -33,7 +33,7 @@ sealed interface UserError : DomainError {
     }
 
     /**
-     * Email is already registered by another user.
+     * 이메일이 이미 다른 사용자에게 등록되어 있음.
      */
     data class DuplicateEmail(
         val email: Email,
@@ -43,7 +43,7 @@ sealed interface UserError : DomainError {
     }
 
     /**
-     * Invalid status transition was attempted.
+     * 잘못된 상태 전이가 시도됨.
      */
     data class InvalidStatusTransition(
         val currentStatus: UserStatus,
@@ -54,7 +54,7 @@ sealed interface UserError : DomainError {
     }
 
     /**
-     * Operation is not allowed for the current user state.
+     * 현재 사용자 상태에서 해당 작업이 허용되지 않음.
      */
     data class OperationNotAllowed(
         val operation: String,
@@ -65,7 +65,7 @@ sealed interface UserError : DomainError {
     }
 
     /**
-     * Validation error for user input.
+     * 사용자 입력에 대한 유효성 검사 에러.
      */
     data class ValidationError(
         val field: String,

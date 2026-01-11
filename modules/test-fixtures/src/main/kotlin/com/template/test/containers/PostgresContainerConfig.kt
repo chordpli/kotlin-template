@@ -4,9 +4,9 @@ import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
 
 /**
- * Shared PostgreSQL container configuration for integration tests.
+ * 통합 테스트를 위한 공유 PostgreSQL 컨테이너 설정.
  *
- * Usage in JUnit 5:
+ * JUnit 5 사용법:
  * ```kotlin
  * @Testcontainers
  * class MyIntegrationTest {
@@ -24,12 +24,12 @@ import org.testcontainers.utility.DockerImageName
  * }
  * ```
  *
- * Or use the abstract base class:
+ * 또는 추상 기본 클래스 사용:
  * ```kotlin
  * class MyIntegrationTest : AbstractPostgresIntegrationTest() {
  *     @Test
  *     fun `should do something`() {
- *         // Test code here
+ *         // 테스트 코드
  *     }
  * }
  * ```
@@ -41,8 +41,8 @@ object PostgresTestContainer {
     private const val PASSWORD = "test"
 
     /**
-     * Singleton PostgreSQL container instance.
-     * Uses a singleton pattern to reuse the container across tests.
+     * 싱글톤 PostgreSQL 컨테이너 인스턴스.
+     * 테스트 간 컨테이너를 재사용하기 위해 싱글톤 패턴 사용.
      */
     @JvmStatic
     val instance: PostgreSQLContainer<*> by lazy {
@@ -55,9 +55,9 @@ object PostgresTestContainer {
     }
 
     /**
-     * Configures Spring Boot data source properties.
+     * Spring Boot 데이터 소스 속성 설정.
      *
-     * @param registry Dynamic property registry for Spring Boot test
+     * @param registry Spring Boot 테스트용 동적 속성 레지스트리
      */
     @JvmStatic
     fun configureProperties(registry: (String, () -> Any) -> Unit) {
@@ -69,35 +69,35 @@ object PostgresTestContainer {
     }
 
     /**
-     * Gets the JDBC URL for the running container.
+     * 실행 중인 컨테이너의 JDBC URL 반환.
      */
     @JvmStatic
     val jdbcUrl: String
         get() = instance.jdbcUrl
 
     /**
-     * Gets the username for the running container.
+     * 실행 중인 컨테이너의 사용자명 반환.
      */
     @JvmStatic
     val username: String
         get() = instance.username
 
     /**
-     * Gets the password for the running container.
+     * 실행 중인 컨테이너의 비밀번호 반환.
      */
     @JvmStatic
     val password: String
         get() = instance.password
 
     /**
-     * Gets the host for the running container.
+     * 실행 중인 컨테이너의 호스트 반환.
      */
     @JvmStatic
     val host: String
         get() = instance.host
 
     /**
-     * Gets the mapped port for the running container.
+     * 실행 중인 컨테이너의 매핑된 포트 반환.
      */
     @JvmStatic
     val port: Int
@@ -105,21 +105,20 @@ object PostgresTestContainer {
 }
 
 /**
- * Factory for creating test-specific PostgreSQL containers.
+ * 테스트별 PostgreSQL 컨테이너 생성 팩토리.
  *
- * Use this when you need isolated containers per test class
- * instead of the shared singleton.
+ * 공유 싱글톤 대신 테스트 클래스별로 격리된 컨테이너가 필요할 때 사용.
  */
 object PostgresContainerFactory {
     private const val POSTGRES_IMAGE = "postgres:16-alpine"
 
     /**
-     * Creates a new PostgreSQL container.
+     * 새 PostgreSQL 컨테이너 생성.
      *
-     * @param databaseName Database name (default: testdb)
-     * @param username Username (default: test)
-     * @param password Password (default: test)
-     * @return Configured PostgreSQLContainer
+     * @param databaseName 데이터베이스 이름 (기본값: testdb)
+     * @param username 사용자명 (기본값: test)
+     * @param password 비밀번호 (기본값: test)
+     * @return 설정된 PostgreSQLContainer
      */
     @JvmStatic
     fun create(
@@ -133,10 +132,10 @@ object PostgresContainerFactory {
             .withPassword(password)
 
     /**
-     * Creates a PostgreSQL container with custom init script.
+     * 커스텀 초기화 스크립트가 포함된 PostgreSQL 컨테이너 생성.
      *
-     * @param initScript Resource path to SQL init script
-     * @return Configured PostgreSQLContainer with init script
+     * @param initScript SQL 초기화 스크립트의 리소스 경로
+     * @return 초기화 스크립트가 설정된 PostgreSQLContainer
      */
     @JvmStatic
     fun createWithInitScript(

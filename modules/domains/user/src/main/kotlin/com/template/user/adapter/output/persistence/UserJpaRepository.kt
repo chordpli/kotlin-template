@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 
 /**
- * Spring Data JPA repository for UserJpaEntity.
+ * UserJpaEntity를 위한 Spring Data JPA 리포지토리.
  */
 @Repository
 interface UserJpaRepository : JpaRepository<UserJpaEntity, Long> {
@@ -15,8 +15,8 @@ interface UserJpaRepository : JpaRepository<UserJpaEntity, Long> {
     fun existsByEmail(email: String): Boolean
 
     /**
-     * Finds users with cursor-based pagination (forward direction).
-     * Returns users with ID greater than the cursor, ordered by ID ascending.
+     * 커서 기반 페이지네이션으로 사용자를 조회합니다 (정방향).
+     * 커서보다 큰 ID를 가진 사용자를 ID 오름차순으로 반환합니다.
      */
     @Query("SELECT u FROM UserJpaEntity u WHERE u.id > :cursor ORDER BY u.id ASC")
     fun findByCursorForward(
@@ -25,8 +25,8 @@ interface UserJpaRepository : JpaRepository<UserJpaEntity, Long> {
     ): List<UserJpaEntity>
 
     /**
-     * Finds users with cursor-based pagination (backward direction).
-     * Returns users with ID less than the cursor, ordered by ID descending.
+     * 커서 기반 페이지네이션으로 사용자를 조회합니다 (역방향).
+     * 커서보다 작은 ID를 가진 사용자를 ID 내림차순으로 반환합니다.
      */
     @Query("SELECT u FROM UserJpaEntity u WHERE u.id < :cursor ORDER BY u.id DESC")
     fun findByCursorBackward(
@@ -35,7 +35,7 @@ interface UserJpaRepository : JpaRepository<UserJpaEntity, Long> {
     ): List<UserJpaEntity>
 
     /**
-     * Finds users from the beginning (no cursor).
+     * 처음부터 사용자를 조회합니다 (커서 없음).
      */
     @Query("SELECT u FROM UserJpaEntity u ORDER BY u.id ASC")
     fun findFromStart(pageable: Pageable): List<UserJpaEntity>

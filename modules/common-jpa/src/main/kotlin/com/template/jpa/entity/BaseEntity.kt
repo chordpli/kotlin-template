@@ -14,25 +14,25 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.Instant
 
 /**
- * Base entity with TSID identifier, auditing, and optimistic locking.
+ * TSID 식별자, 감사 기능, 낙관적 잠금을 포함한 기본 엔티티.
  *
- * Provides:
- * - TSID-based primary key (Time-Sorted ID, 64-bit Long)
- * - Audit fields (createdAt, createdBy, updatedAt, updatedBy)
- * - Soft delete support (deletedAt, deletedBy)
- * - Optimistic locking via @Version
+ * 제공 기능:
+ * - TSID 기반 기본 키 (시간 정렬 ID, 64비트 Long)
+ * - 감사 필드 (createdAt, createdBy, updatedAt, updatedBy)
+ * - 소프트 삭제 지원 (deletedAt, deletedBy)
+ * - @Version을 통한 낙관적 잠금
  *
- * TSID Benefits:
- * - Time-sorted: Better index locality than UUID
- * - Compact: 64-bit vs UUID's 128-bit
- * - DB-friendly: Native BIGINT type
+ * TSID 장점:
+ * - 시간 정렬: UUID보다 더 나은 인덱스 지역성
+ * - 컴팩트: UUID의 128비트 대비 64비트
+ * - DB 친화적: 네이티브 BIGINT 타입
  *
- * Usage:
+ * 사용 예시:
  * ```kotlin
  * @Entity
  * @Table(name = "users")
  * class UserJpaEntity(
- *     id: Long,  // Pass domain-generated TSID
+ *     id: Long,  // 도메인에서 생성된 TSID 전달
  *     @Column(nullable = false)
  *     var email: String,
  * ) : BaseEntity(id)
@@ -45,7 +45,7 @@ abstract class BaseEntity(
     @Column(updatable = false, nullable = false)
     open val id: Long = TsidGenerator.generate(),
 ) {
-    // Audit timestamps
+    // 감사 타임스탬프
     @CreatedDate
     @Column(nullable = false, updatable = false)
     var createdAt: Instant = Instant.now()
@@ -56,7 +56,7 @@ abstract class BaseEntity(
     var updatedAt: Instant = Instant.now()
         protected set
 
-    // Audit user IDs
+    // 감사 사용자 ID
     @CreatedBy
     @Column(nullable = false, updatable = false)
     var createdBy: Long = 0
@@ -67,13 +67,13 @@ abstract class BaseEntity(
     var updatedBy: Long = 0
         protected set
 
-    // Optimistic locking
+    // 낙관적 잠금
     @Version
     @Column(nullable = false)
     var version: Long = 0
         protected set
 
-    // Soft delete fields
+    // 소프트 삭제 필드
     @Column
     var deletedAt: Instant? = null
         protected set
@@ -83,15 +83,15 @@ abstract class BaseEntity(
         protected set
 
     /**
-     * Returns true if this entity has been soft-deleted.
+     * 이 엔티티가 소프트 삭제되었으면 true를 반환합니다.
      */
     val isDeleted: Boolean
         get() = deletedAt != null
 
     /**
-     * Soft deletes this entity.
+     * 이 엔티티를 소프트 삭제합니다.
      *
-     * @param deletedBy ID of the user performing the deletion
+     * @param deletedBy 삭제를 수행하는 사용자의 ID
      */
     fun softDelete(deletedBy: Long? = null) {
         this.deletedAt = Instant.now()
@@ -99,7 +99,7 @@ abstract class BaseEntity(
     }
 
     /**
-     * Restores a soft-deleted entity.
+     * 소프트 삭제된 엔티티를 복원합니다.
      */
     fun restore() {
         this.deletedAt = null
@@ -119,9 +119,9 @@ abstract class BaseEntity(
 }
 
 /**
- * Base entity without soft delete fields.
+ * 소프트 삭제 필드가 없는 기본 엔티티.
  *
- * Use when soft delete is not required for the entity.
+ * 엔티티에 소프트 삭제가 필요하지 않을 때 사용합니다.
  */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener::class)
@@ -168,9 +168,9 @@ abstract class BaseEntityWithoutSoftDelete(
 }
 
 /**
- * Minimal base entity with only ID and version fields.
+ * ID와 버전 필드만 있는 최소 기본 엔티티.
  *
- * Use for entities that don't need audit fields.
+ * 감사 필드가 필요하지 않은 엔티티에 사용합니다.
  */
 @MappedSuperclass
 abstract class MinimalBaseEntity(

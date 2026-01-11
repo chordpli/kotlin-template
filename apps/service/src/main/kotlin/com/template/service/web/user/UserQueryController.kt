@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController
  */
 @RestController
 @RequestMapping(ApiVersionPaths.V1 + "/users")
-@Tag(name = "Users", description = "User query operations")
+@Tag(name = "Users", description = "사용자 쿼리 작업")
 class UserQueryController(
     private val getUserByIdUseCase: GetUserByIdUseCase,
     private val getUsersUseCase: GetUsersUseCase,
@@ -38,7 +38,7 @@ class UserQueryController(
     override val apiVersion: SupportedApiVersion = SupportedApiVersion.V1
 
     @GetMapping("/me")
-    @Operation(summary = "Get current user's profile")
+    @Operation(summary = "현재 사용자 프로필 조회")
     fun getMyProfile(
         @CurrentUserId userId: Long,
     ): ResponseEntity<Any> =
@@ -47,19 +47,19 @@ class UserQueryController(
             .toResponseEntity { UserResponse.from(it) }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get user by ID")
+    @Operation(summary = "ID로 사용자 조회")
     fun getUser(
-        @Parameter(description = "User ID (TSID)") @PathVariable id: Long,
+        @Parameter(description = "사용자 ID (TSID)") @PathVariable id: Long,
     ): ResponseEntity<Any> =
         getUserByIdUseCase
             .execute(GetUserByIdQuery(id))
             .toResponseEntity { UserResponse.from(it) }
 
     @GetMapping
-    @Operation(summary = "Get all users with cursor-based pagination")
+    @Operation(summary = "커서 기반 페이지네이션으로 전체 사용자 조회")
     fun getUsers(
-        @Parameter(description = "Cursor (TSID) to start after") @RequestParam(required = false) cursor: Long?,
-        @Parameter(description = "Maximum number of items to return") @RequestParam(defaultValue = "20") limit: Int,
+        @Parameter(description = "시작 위치 커서 (TSID)") @RequestParam(required = false) cursor: Long?,
+        @Parameter(description = "반환할 최대 항목 수") @RequestParam(defaultValue = "20") limit: Int,
     ): ResponseEntity<Any> =
         getUsersUseCase
             .execute(GetUsersQuery(cursor, limit))

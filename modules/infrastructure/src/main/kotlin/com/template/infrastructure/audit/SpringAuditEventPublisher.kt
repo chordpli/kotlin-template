@@ -6,9 +6,9 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 
 /**
- * Spring-based implementation of AuditEventPublisher.
+ * Spring 기반 AuditEventPublisher 구현체.
  *
- * Uses Spring's ApplicationEventPublisher to publish audit events.
+ * Spring의 ApplicationEventPublisher를 사용하여 감사 이벤트를 발행합니다.
  */
 @Component
 class SpringAuditEventPublisher(

@@ -9,31 +9,31 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import java.util.Optional
 
 /**
- * JPA Auditing configuration.
+ * JPA 감사 기능 설정.
  *
- * Enables automatic population of audit fields (@CreatedBy, @LastModifiedBy)
- * using the CurrentUserProvider abstraction.
+ * CurrentUserProvider 추상화를 사용하여 감사 필드(@CreatedBy, @LastModifiedBy)를
+ * 자동으로 채우는 기능을 활성화합니다.
  *
- * This configuration is framework-agnostic - the actual user resolution
- * is delegated to CurrentUserProvider which is implemented in the application
- * layer with Spring Security integration.
+ * 이 설정은 프레임워크에 독립적입니다 - 실제 사용자 해석은
+ * Spring Security 통합과 함께 애플리케이션 레이어에서 구현된
+ * CurrentUserProvider에 위임됩니다.
  *
- * Required Bean:
- * - CurrentUserProvider: Must be provided by the application
+ * 필수 빈:
+ * - CurrentUserProvider: 애플리케이션에서 제공해야 함
  *
- * Audit Fields:
- * - @CreatedDate, @LastModifiedDate: Populated automatically by JPA
- * - @CreatedBy, @LastModifiedBy: Populated via AuditorAware using CurrentUserProvider
+ * 감사 필드:
+ * - @CreatedDate, @LastModifiedDate: JPA에 의해 자동으로 채워짐
+ * - @CreatedBy, @LastModifiedBy: CurrentUserProvider를 사용하는 AuditorAware를 통해 채워짐
  */
 @Configuration
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
 class JpaAuditingConfig {
     /**
-     * AuditorAware implementation that delegates to CurrentUserProvider.
+     * CurrentUserProvider에 위임하는 AuditorAware 구현체.
      *
-     * Returns the current user's ID for @CreatedBy and @LastModifiedBy fields.
-     * If no CurrentUserProvider is available or no user is authenticated,
-     * returns the SYSTEM user ID.
+     * @CreatedBy와 @LastModifiedBy 필드에 현재 사용자의 ID를 반환합니다.
+     * CurrentUserProvider가 없거나 인증된 사용자가 없는 경우
+     * SYSTEM 사용자 ID를 반환합니다.
      */
     @Bean
     fun auditorAware(currentUserProvider: Optional<CurrentUserProvider>): AuditorAware<Long> =

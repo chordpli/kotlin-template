@@ -12,12 +12,12 @@ import jakarta.persistence.Table
 import java.time.Instant
 
 /**
- * JPA Entity for audit logs.
+ * 감사 로그 JPA 엔티티.
  *
- * Indexes are created for common query patterns:
- * - By entity type and ID (for entity history)
- * - By performer (for user activity)
- * - By performed_at (for time-based queries)
+ * 일반적인 쿼리 패턴을 위한 인덱스가 생성됨:
+ * - 엔티티 타입 및 ID (엔티티 이력 조회용)
+ * - 수행자 (사용자 활동 조회용)
+ * - 수행 시간 (시간 기반 쿼리용)
  */
 @Entity
 @Table(

@@ -12,32 +12,32 @@ import org.springframework.stereotype.Repository
 private val logger = KotlinLogging.logger {}
 
 /**
- * Adapter implementing UserReadRepositoryPort using JPA projections.
+ * JPA 프로젝션을 사용하여 UserReadRepositoryPort를 구현하는 어댑터.
  *
- * This adapter provides read-only access to user data using the UserReadModel.
- * It uses JPA but projects directly to the read model without loading full aggregates.
+ * 이 어댑터는 UserReadModel을 사용하여 사용자 데이터에 대한 읽기 전용 접근을 제공합니다.
+ * JPA를 사용하지만 전체 애그리거트를 로드하지 않고 읽기 모델로 직접 프로젝션합니다.
  *
- * Benefits:
- * - Lighter memory footprint (no domain objects created)
- * - Can be optimized with database-level projections
- * - Clear separation of read and write concerns
+ * 장점:
+ * - 더 가벼운 메모리 사용량 (도메인 객체 생성 없음)
+ * - 데이터베이스 수준의 프로젝션으로 최적화 가능
+ * - 읽기와 쓰기 관심사의 명확한 분리
  */
 @Repository
 class UserReadRepositoryAdapter(
     private val jpaRepository: UserJpaRepository,
 ) : UserReadRepositoryPort {
     override fun findById(id: Long): UserReadModel? {
-        logger.debug { "Finding user read model by id: $id" }
+        logger.debug { "ID로 사용자 읽기 모델 조회 중: $id" }
         return jpaRepository.findByIdOrNull(id)?.toReadModel()
     }
 
     override fun findByEmail(email: String): UserReadModel? {
-        logger.debug { "Finding user read model by email: $email" }
+        logger.debug { "이메일로 사용자 읽기 모델 조회 중: $email" }
         return jpaRepository.findByEmail(email)?.toReadModel()
     }
 
     override fun findAllWithCursor(request: CursorRequest): CursorPage<UserReadModel> {
-        logger.debug { "Finding user read models with cursor: ${request.cursor}, limit: ${request.limit}" }
+        logger.debug { "커서로 사용자 읽기 모델 조회 중: ${request.cursor}, limit: ${request.limit}" }
 
         val pageable = PageRequest.of(0, request.limit + 1)
         val cursor = request.cursor

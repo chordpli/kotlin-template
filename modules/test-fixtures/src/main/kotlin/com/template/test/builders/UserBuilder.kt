@@ -9,9 +9,9 @@ import com.template.user.domain.vo.UserStatus
 import java.time.Instant
 
 /**
- * Builder pattern for creating User test fixtures.
+ * User 테스트 픽스처 생성을 위한 빌더 패턴.
  *
- * Usage:
+ * 사용법:
  * ```kotlin
  * val user = aUser()
  *     .withEmail("test@example.com")
@@ -88,32 +88,32 @@ class UserBuilder {
 
     companion object {
         /**
-         * Creates a new UserBuilder with default values.
+         * 기본값을 가진 새 UserBuilder 생성.
          */
         fun aUser() = UserBuilder()
 
         /**
-         * Creates a UserBuilder for an active user.
+         * 활성 상태 사용자용 UserBuilder 생성.
          */
         fun anActiveUser() = UserBuilder().active()
 
         /**
-         * Creates a UserBuilder for a pending verification user.
+         * 인증 대기 상태 사용자용 UserBuilder 생성.
          */
         fun aPendingUser() = UserBuilder().pending()
 
         /**
-         * Creates a UserBuilder for an inactive user.
+         * 비활성 상태 사용자용 UserBuilder 생성.
          */
         fun anInactiveUser() = UserBuilder().inactive()
 
         /**
-         * Creates a UserBuilder for a suspended user.
+         * 정지된 사용자용 UserBuilder 생성.
          */
         fun aSuspendedUser() = UserBuilder().suspended()
 
         /**
-         * Creates a unique user with randomly generated email.
+         * 무작위로 생성된 이메일을 가진 고유 사용자 생성.
          */
         fun aUniqueUser(): UserBuilder {
             val uniqueId = TsidGenerator.generate()
@@ -125,21 +125,21 @@ class UserBuilder {
 }
 
 /**
- * Convenient top-level function for creating a UserBuilder.
+ * UserBuilder 생성을 위한 편의 최상위 함수.
  */
 fun aUser() = UserBuilder.aUser()
 
 /**
- * Convenient top-level function for creating an active user.
+ * 활성 상태 사용자 생성을 위한 편의 최상위 함수.
  */
 fun anActiveUser() = UserBuilder.anActiveUser()
 
 /**
- * Convenient top-level function for creating a pending user.
+ * 인증 대기 상태 사용자 생성을 위한 편의 최상위 함수.
  */
 fun aPendingUser() = UserBuilder.aPendingUser()
 
 /**
- * Convenient top-level function for creating a unique user.
+ * 고유 사용자 생성을 위한 편의 최상위 함수.
  */
 fun aUniqueUser() = UserBuilder.aUniqueUser()

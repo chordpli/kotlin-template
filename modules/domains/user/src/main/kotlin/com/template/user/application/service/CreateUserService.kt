@@ -14,13 +14,13 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 private val logger = KotlinLogging.logger {}
 
 /**
- * Service for creating new users.
+ * 새 사용자를 생성하는 서비스.
  *
- * Returns Result to explicitly handle:
- * - Success: Created user
- * - Failure: DuplicateEmail error
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: 생성된 사용자
+ * - 실패: 이메일 중복 에러
  *
- * Note: Spring annotations are applied at the apps layer.
+ * 참고: Spring 어노테이션(@Service, @Transactional)은 apps 계층에서 적용됩니다.
  */
 class CreateUserService(
     userRepository: UserRepositoryPort,
@@ -28,7 +28,7 @@ class CreateUserService(
 ) : AbstractUserCommandService(userRepository, eventPublisher),
     CreateUserUseCase {
     override fun execute(command: CreateUserCommand): Result<User, UserError> {
-        logger.info { "Creating user with email: ${command.email}" }
+        logger.info { "사용자 생성 중, 이메일: ${command.email}" }
 
         val email = Email.of(command.email)
 
@@ -43,7 +43,7 @@ class CreateUserService(
             )
 
         return Result.success(saveAndPublishEvents(user)).also {
-            logger.info { "User created: ${user.id}" }
+            logger.info { "사용자 생성됨: ${user.id}" }
         }
     }
 }

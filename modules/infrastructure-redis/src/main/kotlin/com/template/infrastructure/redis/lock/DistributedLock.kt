@@ -11,11 +11,11 @@ import java.util.UUID
 private val logger = KotlinLogging.logger {}
 
 /**
- * Result of a lock acquisition attempt.
+ * 락 획득 시도 결과.
  */
 sealed class LockResult {
     /**
-     * Lock acquired successfully.
+     * 락 획득 성공.
      */
     data class Acquired(
         val lockKey: String,
@@ -23,7 +23,7 @@ sealed class LockResult {
     ) : LockResult()
 
     /**
-     * Failed to acquire lock.
+     * 락 획득 실패.
      */
     data class Failed(
         val lockKey: String,
@@ -32,22 +32,22 @@ sealed class LockResult {
 }
 
 /**
- * Redis-based distributed lock implementation.
+ * Redis 기반 분산 락 구현체.
  *
- * Provides mutual exclusion across distributed services using Redis SET NX PX.
+ * Redis SET NX PX를 사용하여 분산 서비스 간 상호 배제를 제공합니다.
  *
- * Example usage:
+ * 사용 예시:
  * ```kotlin
  * distributedLock.withLock("order:${orderId}") {
- *     // Critical section - only one instance can execute this at a time
+ *     // 임계 영역 - 한 번에 하나의 인스턴스만 실행 가능
  *     processOrder(orderId)
  * }
  * ```
  *
- * Important considerations:
- * - Lock is automatically released after timeout (default: 30s)
- * - Always use try-finally or withLock to ensure lock release
- * - Lock value is UUID to prevent accidental release by other processes
+ * 주요 고려사항:
+ * - 락은 타임아웃 후 자동으로 해제됩니다 (기본값: 30초)
+ * - 락 해제를 보장하려면 항상 try-finally 또는 withLock을 사용하세요
+ * - 다른 프로세스에 의한 실수로 인한 해제를 방지하기 위해 락 값으로 UUID를 사용합니다
  */
 @Component
 @ConditionalOnProperty(
@@ -64,11 +64,11 @@ class DistributedLock(
     }
 
     /**
-     * Attempts to acquire a lock with the specified key.
+     * 지정된 키로 락 획득을 시도합니다.
      *
-     * @param lockKey The lock identifier
-     * @param timeout Lock expiration time (default from properties)
-     * @return LockResult indicating success or failure
+     * @param lockKey 락 식별자
+     * @param timeout 락 만료 시간 (기본값은 프로퍼티에서 가져옴)
+     * @return 성공 또는 실패를 나타내는 LockResult
      */
     fun tryAcquire(
         lockKey: String,
@@ -83,22 +83,22 @@ class DistributedLock(
                 .setIfAbsent(fullKey, lockValue, timeout) ?: false
 
         return if (acquired) {
-            logger.debug { "Lock acquired: key=$fullKey, value=$lockValue, timeout=$timeout" }
+            logger.debug { "락 획득: key=$fullKey, value=$lockValue, timeout=$timeout" }
             LockResult.Acquired(fullKey, lockValue)
         } else {
-            logger.debug { "Lock acquisition failed: key=$fullKey (already held)" }
-            LockResult.Failed(fullKey, "Lock already held by another process")
+            logger.debug { "락 획득 실패: key=$fullKey (이미 점유됨)" }
+            LockResult.Failed(fullKey, "다른 프로세스가 이미 락을 점유 중")
         }
     }
 
     /**
-     * Attempts to acquire a lock with retries.
+     * 재시도와 함께 락 획득을 시도합니다.
      *
-     * @param lockKey The lock identifier
-     * @param timeout Lock expiration time
-     * @param maxRetries Maximum number of retry attempts (default from properties)
-     * @param retryInterval Time to wait between retries (default from properties)
-     * @return LockResult indicating success or failure
+     * @param lockKey 락 식별자
+     * @param timeout 락 만료 시간
+     * @param maxRetries 최대 재시도 횟수 (기본값은 프로퍼티에서 가져옴)
+     * @param retryInterval 재시도 간 대기 시간 (기본값은 프로퍼티에서 가져옴)
+     * @return 성공 또는 실패를 나타내는 LockResult
      */
     fun tryAcquireWithRetry(
         lockKey: String,
@@ -112,8 +112,8 @@ class DistributedLock(
                 is LockResult.Failed -> {
                     if (attempt < maxRetries - 1) {
                         logger.debug {
-                            "Lock retry ${attempt + 1}/$maxRetries for key=$lockKey, " +
-                                "waiting ${retryInterval.toMillis()}ms"
+                            "락 재시도 ${attempt + 1}/$maxRetries key=$lockKey, " +
+                                "${retryInterval.toMillis()}ms 대기 중"
                         }
                         Thread.sleep(retryInterval.toMillis())
                     }
@@ -122,23 +122,23 @@ class DistributedLock(
         }
 
         val fullKey = redisProperties.buildKey(LOCK_PREFIX, lockKey)
-        return LockResult.Failed(fullKey, "Max retries ($maxRetries) exceeded")
+        return LockResult.Failed(fullKey, "최대 재시도 횟수($maxRetries) 초과")
     }
 
     /**
-     * Releases a lock.
+     * 락을 해제합니다.
      *
-     * Only releases the lock if the lockValue matches (prevents releasing locks held by others).
+     * lockValue가 일치하는 경우에만 락을 해제합니다 (다른 프로세스가 점유한 락 해제 방지).
      *
-     * @param lockKey The full lock key (from LockResult.Acquired)
-     * @param lockValue The lock value (from LockResult.Acquired)
-     * @return true if lock was released, false otherwise
+     * @param lockKey 전체 락 키 (LockResult.Acquired에서 가져옴)
+     * @param lockValue 락 값 (LockResult.Acquired에서 가져옴)
+     * @return 락이 해제되면 true, 그렇지 않으면 false
      */
     fun release(
         lockKey: String,
         lockValue: String,
     ): Boolean {
-        // Use Lua script to ensure atomic check-and-delete
+        // 원자적 확인 및 삭제를 위한 Lua 스크립트 사용
         val script =
             """
             if redis.call('get', KEYS[1]) == ARGV[1] then
@@ -158,23 +158,23 @@ class DistributedLock(
 
         val released = (result ?: 0L) == 1L
         if (released) {
-            logger.debug { "Lock released: key=$lockKey" }
+            logger.debug { "락 해제됨: key=$lockKey" }
         } else {
-            logger.warn { "Lock release failed: key=$lockKey (value mismatch or already expired)" }
+            logger.warn { "락 해제 실패: key=$lockKey (값 불일치 또는 이미 만료됨)" }
         }
 
         return released
     }
 
     /**
-     * Executes the given block while holding the lock.
+     * 락을 점유한 상태에서 주어진 블록을 실행합니다.
      *
-     * Automatically acquires and releases the lock.
+     * 락 획득 및 해제를 자동으로 처리합니다.
      *
-     * @param lockKey The lock identifier
-     * @param timeout Lock expiration time
-     * @param block The code to execute while holding the lock
-     * @return The result of the block, or null if lock acquisition failed
+     * @param lockKey 락 식별자
+     * @param timeout 락 만료 시간
+     * @param block 락을 점유한 상태에서 실행할 코드
+     * @return 블록의 실행 결과, 락 획득 실패 시 null
      */
     fun <T> withLock(
         lockKey: String,
@@ -190,20 +190,20 @@ class DistributedLock(
                 }
             }
             is LockResult.Failed -> {
-                logger.warn { "withLock failed: ${result.reason}" }
+                logger.warn { "withLock 실패: ${result.reason}" }
                 null
             }
         }
 
     /**
-     * Executes the given block while holding the lock, with retries.
+     * 재시도와 함께 락을 점유한 상태에서 주어진 블록을 실행합니다.
      *
-     * @param lockKey The lock identifier
-     * @param timeout Lock expiration time
-     * @param maxRetries Maximum retry attempts
-     * @param retryInterval Time between retries
-     * @param block The code to execute while holding the lock
-     * @return The result of the block, or null if lock acquisition failed
+     * @param lockKey 락 식별자
+     * @param timeout 락 만료 시간
+     * @param maxRetries 최대 재시도 횟수
+     * @param retryInterval 재시도 간 대기 시간
+     * @param block 락을 점유한 상태에서 실행할 코드
+     * @return 블록의 실행 결과, 락 획득 실패 시 null
      */
     fun <T> withLockRetry(
         lockKey: String,
@@ -221,16 +221,16 @@ class DistributedLock(
                 }
             }
             is LockResult.Failed -> {
-                logger.warn { "withLockRetry failed: ${result.reason}" }
+                logger.warn { "withLockRetry 실패: ${result.reason}" }
                 null
             }
         }
 
     /**
-     * Checks if a lock is currently held.
+     * 현재 락이 점유되어 있는지 확인합니다.
      *
-     * @param lockKey The lock identifier
-     * @return true if the lock exists
+     * @param lockKey 락 식별자
+     * @return 락이 존재하면 true
      */
     fun isLocked(lockKey: String): Boolean {
         val fullKey = redisProperties.buildKey(LOCK_PREFIX, lockKey)

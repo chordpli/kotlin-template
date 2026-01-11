@@ -4,19 +4,19 @@ import com.template.core.application.query.IdentifiableReadModel
 import java.time.Instant
 
 /**
- * Read-only projection of User for query operations.
+ * 쿼리 연산을 위한 사용자의 읽기 전용 프로젝션.
  *
- * This is a lightweight DTO that represents user data for read-only operations.
- * Unlike the User aggregate, this model:
- * - Has no business logic
- * - Is immutable
- * - Contains pre-computed/denormalized fields (like fullName)
- * - Can be constructed directly from database queries (projection)
+ * 읽기 전용 연산을 위한 사용자 데이터를 표현하는 경량 DTO입니다.
+ * User 애그리거트와 달리 이 모델은:
+ * - 비즈니스 로직이 없음
+ * - 불변
+ * - 미리 계산된/비정규화된 필드를 포함 (예: fullName)
+ * - 데이터베이스 쿼리(프로젝션)에서 직접 구성 가능
  *
- * This separation allows:
- * - Optimized read queries without loading full aggregate
- * - Different data representation for queries vs commands
- * - Eventual consistency patterns (CQRS)
+ * 이러한 분리를 통해:
+ * - 전체 애그리거트를 로드하지 않고 최적화된 읽기 쿼리 가능
+ * - 쿼리와 커맨드에 대해 다른 데이터 표현 가능
+ * - 최종적 일관성 패턴 (CQRS) 지원
  */
 data class UserReadModel(
     override val id: Long,
@@ -30,7 +30,7 @@ data class UserReadModel(
 ) : IdentifiableReadModel<Long> {
     companion object {
         /**
-         * Creates a UserReadModel from raw database values.
+         * 데이터베이스의 원시 값에서 UserReadModel을 생성합니다.
          */
         fun of(
             id: Long,

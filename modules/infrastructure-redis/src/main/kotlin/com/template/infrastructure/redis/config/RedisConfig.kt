@@ -11,9 +11,9 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.StringRedisSerializer
 
 /**
- * Core Redis configuration.
+ * Redis 핵심 설정.
  *
- * Provides RedisTemplate beans with JSON serialization.
+ * JSON 직렬화를 사용하는 RedisTemplate 빈을 제공합니다.
  */
 @Configuration
 @EnableConfigurationProperties(RedisProperties::class)
@@ -26,7 +26,7 @@ class RedisConfig(
     private val objectMapper: ObjectMapper,
 ) {
     /**
-     * RedisTemplate with String keys and JSON-serialized values.
+     * String 키와 JSON 직렬화된 값을 사용하는 RedisTemplate.
      */
     @Bean
     fun redisTemplate(connectionFactory: RedisConnectionFactory): RedisTemplate<String, Any> {
@@ -44,5 +44,5 @@ class RedisConfig(
         return template
     }
 
-    // StringRedisTemplate is auto-configured by Spring Boot
+    // StringRedisTemplate은 Spring Boot에서 자동 설정됩니다.
 }

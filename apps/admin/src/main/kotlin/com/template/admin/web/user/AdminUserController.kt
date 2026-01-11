@@ -47,7 +47,7 @@ import org.springframework.web.bind.annotation.RestController
  */
 @RestController
 @RequestMapping(ApiVersionPaths.ADMIN_V1 + "/users")
-@Tag(name = "Admin Users", description = "Administrative user management")
+@Tag(name = "Admin Users", description = "관리자 사용자 관리")
 class AdminUserController(
     private val getUserByIdUseCase: GetUserByIdUseCase,
     private val getUsersUseCase: GetUsersUseCase,
@@ -59,12 +59,12 @@ class AdminUserController(
     override val apiVersion: SupportedApiVersion = SupportedApiVersion.V1
 
     @GetMapping
-    @Operation(summary = "List all users (Admin)")
-    @Suppress("UnusedParameter") // Status filtering to be implemented
+    @Operation(summary = "전체 사용자 목록 조회 (관리자)")
+    @Suppress("UnusedParameter") // 상태 필터링 구현 예정
     fun listUsers(
-        @Parameter(description = "Cursor for pagination") @RequestParam(required = false) cursor: Long?,
-        @Parameter(description = "Page size") @RequestParam(defaultValue = "50") limit: Int,
-        @Parameter(description = "Filter by status") @RequestParam(required = false) status: String?,
+        @Parameter(description = "페이지네이션 커서") @RequestParam(required = false) cursor: Long?,
+        @Parameter(description = "페이지 크기") @RequestParam(defaultValue = "50") limit: Int,
+        @Parameter(description = "상태 필터") @RequestParam(required = false) status: String?,
     ): ResponseEntity<Any> =
         getUsersUseCase.execute(GetUsersQuery(cursor, limit)).toResponseEntity { page ->
             CursorPageResponse.from(
@@ -75,16 +75,16 @@ class AdminUserController(
         }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get user details (Admin)")
+    @Operation(summary = "사용자 상세 조회 (관리자)")
     fun getUser(
-        @Parameter(description = "User ID") @PathVariable id: Long,
+        @Parameter(description = "사용자 ID") @PathVariable id: Long,
     ): ResponseEntity<Any> =
         getUserByIdUseCase.execute(GetUserByIdQuery(id)).toResponseEntity { user ->
             AdminUserResponse.from(UserResponse.from(user))
         }
 
     @PostMapping("/{id}/activate")
-    @Operation(summary = "Force activate user (Admin)")
+    @Operation(summary = "사용자 강제 활성화 (관리자)")
     fun forceActivate(
         @CurrentUserId adminId: Long,
         @PathVariable id: Long,
@@ -94,13 +94,13 @@ class AdminUserController(
                 action = AuditAction.ACTIVATE,
                 userId = id,
                 performedBy = adminId,
-                details = "Force activated by admin",
+                details = "관리자에 의해 강제 활성화됨",
             )
             AdminUserResponse.from(UserResponse.from(user))
         }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Force deactivate user (Admin)")
+    @Operation(summary = "사용자 강제 비활성화 (관리자)")
     fun forceDeactivate(
         @CurrentUserId adminId: Long,
         @PathVariable id: Long,
@@ -110,13 +110,13 @@ class AdminUserController(
                 action = AuditAction.DEACTIVATE,
                 userId = id,
                 performedBy = adminId,
-                details = "Force deactivated by admin",
+                details = "관리자에 의해 강제 비활성화됨",
             )
             AdminUserResponse.from(UserResponse.from(user))
         }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete user (Admin)")
+    @Operation(summary = "사용자 삭제 (관리자)")
     fun deleteUser(
         @CurrentUserId adminId: Long,
         @PathVariable id: Long,
@@ -125,7 +125,7 @@ class AdminUserController(
             action = AuditAction.DELETE,
             userId = id,
             performedBy = adminId,
-            details = "Deleted by admin",
+            details = "관리자에 의해 삭제됨",
         )
         return deleteUserUseCase.execute(DeleteUserCommand(id)).toNoContentResponse()
     }

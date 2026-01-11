@@ -49,10 +49,10 @@ class CurrentUserArgumentResolver(
     ): Long? {
         if (currentUser.isAnonymous) {
             if (required) {
-                throw UnauthorizedException("Authentication required")
+                throw UnauthorizedException("인증이 필요합니다")
             }
             return if (parameter.parameterType == Long::class.java) {
-                throw UnauthorizedException("Authentication required for non-nullable parameter")
+                throw UnauthorizedException("non-nullable 파라미터는 인증이 필요합니다")
             } else {
                 null
             }
@@ -65,7 +65,7 @@ class CurrentUserArgumentResolver(
         required: Boolean,
     ): CurrentUser {
         if (currentUser.isAnonymous && required) {
-            throw UnauthorizedException("Authentication required")
+            throw UnauthorizedException("인증이 필요합니다")
         }
         return currentUser
     }

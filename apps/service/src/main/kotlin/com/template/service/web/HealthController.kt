@@ -15,9 +15,9 @@ data class HealthResponse(
 
 @RestController
 @RequestMapping("/api/v1/health")
-@Tag(name = "Health", description = "Health check endpoints")
+@Tag(name = "Health", description = "헬스 체크 엔드포인트")
 class HealthController {
     @GetMapping
-    @Operation(summary = "Health check")
+    @Operation(summary = "헬스 체크")
     fun health(): HealthResponse = HealthResponse()
 }

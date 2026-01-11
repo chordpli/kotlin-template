@@ -10,10 +10,10 @@ import org.springframework.kafka.config.TopicBuilder
 private val logger = KotlinLogging.logger {}
 
 /**
- * Kafka topic auto-creation configuration.
+ * Kafka 토픽 자동 생성 설정.
  *
- * Creates topics on application startup if they don't exist.
- * Enable with: app.kafka.auto-create-topics=true
+ * 애플리케이션 시작 시 토픽이 존재하지 않으면 생성합니다.
+ * 활성화: app.kafka.auto-create-topics=true
  */
 @Configuration
 @ConditionalOnProperty(
@@ -25,8 +25,8 @@ class KafkaTopicConfig(
     private val topicProperties: KafkaTopicProperties,
 ) {
     /**
-     * Default topics for common aggregate types.
-     * Add more beans for additional topics as needed.
+     * 일반 Aggregate 타입을 위한 기본 토픽.
+     * 필요에 따라 추가 토픽을 위한 빈을 더 추가하세요.
      */
     @Bean
     fun defaultDomainTopics(): List<NewTopic> {
@@ -36,7 +36,7 @@ class KafkaTopicConfig(
             val mainTopic = topicProperties.resolveTopic(aggregate)
             val dltTopic = topicProperties.resolveDeadLetterTopic(mainTopic)
 
-            logger.info { "Creating Kafka topics: $mainTopic, $dltTopic" }
+            logger.info { "Kafka 토픽 생성 중: $mainTopic, $dltTopic" }
 
             listOf(
                 TopicBuilder
@@ -46,7 +46,7 @@ class KafkaTopicConfig(
                     .build(),
                 TopicBuilder
                     .name(dltTopic)
-                    .partitions(1) // DLT usually needs only 1 partition
+                    .partitions(1) // DLT는 보통 1개의 파티션만 필요
                     .replicas(topicProperties.replicationFactor.toInt())
                     .build(),
             )

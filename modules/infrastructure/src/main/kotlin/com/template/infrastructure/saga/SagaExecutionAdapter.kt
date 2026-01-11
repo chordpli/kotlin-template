@@ -56,7 +56,7 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             execution.status = SagaExecutionStatus.RUNNING
             execution.currentStepIndex = stepIndex
@@ -84,11 +84,11 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             val step =
                 execution.getStep(stepIndex)
-                    ?: throw IllegalArgumentException("Step not found: $stepIndex")
+                    ?: throw IllegalArgumentException("Step을 찾을 수 없음: $stepIndex")
 
             step.status = SagaStepStatus.COMPLETED
             step.outputData = outputData
@@ -110,11 +110,11 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             val step =
                 execution.getStep(stepIndex)
-                    ?: throw IllegalArgumentException("Step not found: $stepIndex")
+                    ?: throw IllegalArgumentException("Step을 찾을 수 없음: $stepIndex")
 
             step.status = SagaStepStatus.FAILED
             step.errorMessage = error.message
@@ -130,7 +130,7 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             execution.status = SagaExecutionStatus.COMPENSATING
             execution.compensationStartedAt = Instant.now()
@@ -151,11 +151,11 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             val step =
                 execution.getStep(stepIndex)
-                    ?: throw IllegalArgumentException("Step not found: $stepIndex")
+                    ?: throw IllegalArgumentException("Step을 찾을 수 없음: $stepIndex")
 
             step.compensationStatus = SagaCompensationStatus.COMPLETED
             step.compensationCompletedAt = Instant.now()
@@ -172,11 +172,11 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             val step =
                 execution.getStep(stepIndex)
-                    ?: throw IllegalArgumentException("Step not found: $stepIndex")
+                    ?: throw IllegalArgumentException("Step을 찾을 수 없음: $stepIndex")
 
             step.compensationStatus = SagaCompensationStatus.FAILED
             step.errorMessage = "${error::class.simpleName}: ${error.message}"
@@ -189,7 +189,7 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             execution.status = SagaExecutionStatus.COMPLETED
             execution.completedAt = Instant.now()
@@ -201,7 +201,7 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             execution.status = SagaExecutionStatus.FAILED
             execution.completedAt = Instant.now()
@@ -216,10 +216,10 @@ class SagaExecutionAdapter(
         withContext(Dispatchers.IO) {
             val execution =
                 repository.findById(executionId).orElseThrow {
-                    IllegalArgumentException("Saga execution not found: $executionId")
+                    IllegalArgumentException("Saga 실행을 찾을 수 없음: $executionId")
                 }
             execution.status = SagaExecutionStatus.COMPENSATION_FAILED
-            execution.errorMessage = "Compensation failed: ${error.message}"
+            execution.errorMessage = "보상 실패: ${error.message}"
             execution.completedAt = Instant.now()
             repository.save(execution)
         }

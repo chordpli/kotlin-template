@@ -25,7 +25,7 @@ import java.time.Instant
  */
 @RestController
 @RequestMapping(ApiVersionPaths.ADMIN_V1 + "/audit-logs")
-@Tag(name = "Admin Audit Logs", description = "Audit log query operations")
+@Tag(name = "Admin Audit Logs", description = "감사 로그 쿼리 작업")
 class AdminAuditController(
     private val auditService: AuditService,
 ) : AdminController {
@@ -36,29 +36,29 @@ class AdminAuditController(
     }
 
     @GetMapping("/entity/{entityType}/{entityId}")
-    @Operation(summary = "Get audit logs by entity")
+    @Operation(summary = "엔티티별 감사 로그 조회")
     fun getByEntity(
-        @Parameter(description = "Entity type (e.g., USER, ORDER)") @PathVariable entityType: String,
-        @Parameter(description = "Entity ID") @PathVariable entityId: String,
+        @Parameter(description = "엔티티 유형 (예: USER, ORDER)") @PathVariable entityType: String,
+        @Parameter(description = "엔티티 ID") @PathVariable entityId: String,
     ): ResponseEntity<List<AuditLogResponse>> {
         val logs = auditService.findByEntity(entityType.uppercase(), entityId)
         return ResponseEntity.ok(logs.map { AuditLogResponse.from(it) })
     }
 
     @GetMapping("/user/{userId}")
-    @Operation(summary = "Get audit logs for a specific user")
+    @Operation(summary = "특정 사용자의 감사 로그 조회")
     fun getByUserId(
-        @Parameter(description = "User ID") @PathVariable userId: Long,
+        @Parameter(description = "사용자 ID") @PathVariable userId: Long,
     ): ResponseEntity<List<AuditLogResponse>> {
         val logs = auditService.findByEntity("USER", userId.toString())
         return ResponseEntity.ok(logs.map { AuditLogResponse.from(it) })
     }
 
     @GetMapping("/performer/{performerId}")
-    @Operation(summary = "Get audit logs by performer (admin who performed actions)")
+    @Operation(summary = "수행자별 감사 로그 조회 (작업을 수행한 관리자)")
     fun getByPerformer(
-        @Parameter(description = "Performer (admin) ID") @PathVariable performerId: Long,
-        @Parameter(description = "Maximum number of logs to return") @RequestParam(defaultValue = "100") limit: Int,
+        @Parameter(description = "수행자 (관리자) ID") @PathVariable performerId: Long,
+        @Parameter(description = "반환할 최대 로그 수") @RequestParam(defaultValue = "100") limit: Int,
     ): ResponseEntity<List<AuditLogResponse>> {
         val logs = auditService.findByPerformer(performerId, limit.coerceIn(1, MAX_LIMIT))
         return ResponseEntity.ok(logs.map { AuditLogResponse.from(it) })

@@ -16,11 +16,11 @@ import org.springframework.data.redis.serializer.RedisSerializationContext
 import org.springframework.data.redis.serializer.StringRedisSerializer
 
 /**
- * Redis cache configuration with per-cache TTL support.
+ * 캐시별 TTL을 지원하는 Redis 캐시 설정.
  *
- * Enables Spring's @Cacheable, @CacheEvict, @CachePut annotations.
+ * Spring의 @Cacheable, @CacheEvict, @CachePut 어노테이션을 활성화합니다.
  *
- * Example usage:
+ * 사용 예시:
  * ```kotlin
  * @Cacheable(cacheNames = ["users"], key = "#userId")
  * fun findUser(userId: String): User
@@ -42,14 +42,14 @@ class RedisCacheConfig(
     private val objectMapper: ObjectMapper,
 ) {
     /**
-     * Creates a RedisCacheManager with per-cache TTL configuration.
+     * 캐시별 TTL 설정을 포함한 RedisCacheManager를 생성합니다.
      */
     @Bean
     @Primary
     fun cacheManager(connectionFactory: RedisConnectionFactory): CacheManager {
         val defaultConfig = createCacheConfiguration(redisProperties.defaultTtl)
 
-        // Build per-cache configurations with specific TTLs
+        // 특정 TTL을 가진 캐시별 설정 구성
         val cacheConfigurations =
             redisProperties.cacheTtl.mapValues { (_, ttl) ->
                 createCacheConfiguration(ttl)
@@ -64,7 +64,7 @@ class RedisCacheConfig(
     }
 
     /**
-     * Creates cache configuration with the specified TTL.
+     * 지정된 TTL로 캐시 설정을 생성합니다.
      */
     private fun createCacheConfiguration(ttl: java.time.Duration): RedisCacheConfiguration =
         RedisCacheConfiguration

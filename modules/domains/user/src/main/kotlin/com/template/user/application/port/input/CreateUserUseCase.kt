@@ -7,7 +7,7 @@ import com.template.user.domain.error.UserError
 import com.template.user.domain.model.User
 
 /**
- * Command to create a new user.
+ * 새 사용자를 생성하기 위한 커맨드.
  */
 data class CreateUserCommand(
     val email: String,
@@ -22,10 +22,10 @@ data class CreateUserCommand(
 }
 
 /**
- * Use case for creating a new user.
+ * 새 사용자를 생성하는 유스케이스.
  *
- * Returns Result to explicitly handle:
- * - Success: Created user
- * - Failure: DuplicateEmail, ValidationError
+ * Result 타입을 반환하여 다음 상황을 명시적으로 처리합니다:
+ * - 성공: 생성된 사용자
+ * - 실패: 이메일 중복, 유효성 검사 에러
  */
 interface CreateUserUseCase : UseCase<CreateUserCommand, Result<User, UserError>>

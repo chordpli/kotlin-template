@@ -13,12 +13,12 @@ import java.nio.charset.StandardCharsets
 private val logger = KotlinLogging.logger {}
 
 /**
- * Publishes outbox events to Kafka with CloudEvents headers.
+ * CloudEvents 헤더와 함께 Outbox 이벤트를 Kafka로 발행합니다.
  *
- * This component listens to OutboxEventPublished from the Outbox processor
- * and forwards them to Kafka topics with proper CloudEvents headers.
+ * 이 컴포넌트는 Outbox 프로세서로부터 OutboxEventPublished를 수신하고
+ * 적절한 CloudEvents 헤더와 함께 Kafka 토픽으로 전달합니다.
  *
- * Enable with: app.event.publisher=kafka
+ * 활성화: app.event.publisher=kafka
  */
 @Component
 @ConditionalOnProperty(
@@ -32,7 +32,7 @@ class KafkaOutboxPublisher(
     private val objectMapper: ObjectMapper,
 ) {
     companion object {
-        // CloudEvents 1.0 header prefixes
+        // CloudEvents 1.0 헤더 접두사
         private const val CE_SPECVERSION = "ce_specversion"
         private const val CE_ID = "ce_id"
         private const val CE_SOURCE = "ce_source"
@@ -44,14 +44,14 @@ class KafkaOutboxPublisher(
     }
 
     /**
-     * Publishes an outbox event to Kafka with CloudEvents headers.
+     * CloudEvents 헤더와 함께 Outbox 이벤트를 Kafka로 발행합니다.
      *
-     * @param eventId Unique event identifier
-     * @param aggregateType Type of aggregate (e.g., "user", "order")
-     * @param aggregateId Unique aggregate identifier (used as Kafka key)
-     * @param eventType Type of event (e.g., "UserCreated")
-     * @param payload JSON serialized event data
-     * @param correlationId Optional correlation ID for tracing
+     * @param eventId 고유 이벤트 식별자
+     * @param aggregateType Aggregate 타입 (예: "user", "order")
+     * @param aggregateId 고유 Aggregate 식별자 (Kafka 키로 사용됨)
+     * @param eventType 이벤트 타입 (예: "UserCreated")
+     * @param payload JSON 직렬화된 이벤트 데이터
+     * @param correlationId 추적을 위한 선택적 상관관계 ID
      */
     fun publish(
         eventId: String,
@@ -66,11 +66,11 @@ class KafkaOutboxPublisher(
         val record =
             ProducerRecord<String, Any>(
                 topic,
-                null, // partition (let Kafka decide based on key)
-                aggregateId, // key for ordering
-                payload, // value
+                null, // 파티션 (키에 기반하여 Kafka가 결정)
+                aggregateId, // 순서 보장을 위한 키
+                payload, // 값
             ).apply {
-                // Add CloudEvents headers
+                // CloudEvents 헤더 추가
                 headers().add(header(CE_SPECVERSION, "1.0"))
                 headers().add(header(CE_ID, eventId))
                 headers().add(header(CE_SOURCE, "urn:template:$aggregateType"))
@@ -90,10 +90,10 @@ class KafkaOutboxPublisher(
 
         kafkaTemplate.send(record).whenComplete { result, ex ->
             if (ex != null) {
-                logger.error(ex) { "Failed to publish event to Kafka: topic=$topic, key=$aggregateId" }
+                logger.error(ex) { "Kafka로 이벤트 발행 실패: topic=$topic, key=$aggregateId" }
             } else {
                 logger.debug {
-                    "Published event to Kafka: topic=$topic, partition=${result.recordMetadata.partition()}, " +
+                    "Kafka로 이벤트 발행됨: topic=$topic, partition=${result.recordMetadata.partition()}, " +
                         "offset=${result.recordMetadata.offset()}"
                 }
             }

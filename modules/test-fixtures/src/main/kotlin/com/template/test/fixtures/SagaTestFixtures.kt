@@ -8,9 +8,9 @@ import java.time.Instant
 import java.util.UUID
 
 /**
- * Simple test context for saga testing.
+ * Saga 테스트를 위한 간단한 테스트 컨텍스트.
  *
- * This module provides test fixtures and utilities for Saga pattern testing.
+ * 이 모듈은 Saga 패턴 테스트를 위한 테스트 픽스처와 유틸리티를 제공.
  */
 class TestSagaContext(
     override val sagaId: String = UUID.randomUUID().toString(),
@@ -38,7 +38,7 @@ class TestSagaContext(
         key: String,
         type: Class<T>,
     ): T {
-        val value = data[key] ?: throw NoSuchElementException("Key '$key' not found in context")
+        val value = data[key] ?: throw NoSuchElementException("컨텍스트에서 키 '$key'를 찾을 수 없음")
         return type.cast(value)
     }
 
@@ -48,7 +48,7 @@ class TestSagaContext(
 }
 
 /**
- * Builder for creating test saga contexts.
+ * 테스트 Saga 컨텍스트 생성을 위한 빌더.
  */
 class TestSagaContextBuilder {
     private var sagaId: String = UUID.randomUUID().toString()
@@ -78,25 +78,25 @@ class TestSagaContextBuilder {
 }
 
 /**
- * Creates a new test saga context builder.
+ * 새 테스트 Saga 컨텍스트 빌더 생성.
  */
 fun aTestSagaContext() = TestSagaContextBuilder()
 
 /**
- * Asserts that the SagaResult is Success and returns the context.
+ * SagaResult가 Success인지 검증하고 컨텍스트 반환.
  */
 fun <T : SagaContext> SagaResult<T>.shouldBeSuccess(): T =
     when (this) {
         is SagaResult.Success -> context
         is SagaResult.Failed ->
-            fail("Expected Success but got Failed at step '$failedStep': ${error.message}")
+            fail("Success를 예상했지만 '$failedStep' 단계에서 Failed를 받음: ${error.message}")
 
         is SagaResult.CompensationFailed ->
-            fail("Expected Success but got CompensationFailed: ${originalError.message}")
+            fail("Success를 예상했지만 CompensationFailed를 받음: ${originalError.message}")
     }
 
 /**
- * Asserts that the SagaResult is Success with the expected number of steps.
+ * SagaResult가 예상 단계 수를 가진 Success인지 검증.
  */
 fun <T : SagaContext> SagaResult<T>.shouldBeSuccessWith(expectedSteps: Int): T {
     when (this) {
@@ -105,27 +105,27 @@ fun <T : SagaContext> SagaResult<T>.shouldBeSuccessWith(expectedSteps: Int): T {
             return this.context
         }
         is SagaResult.Failed ->
-            fail("Expected Success but got Failed at step '$failedStep': ${error.message}")
+            fail("Success를 예상했지만 '$failedStep' 단계에서 Failed를 받음: ${error.message}")
 
         is SagaResult.CompensationFailed ->
-            fail("Expected Success but got CompensationFailed: ${originalError.message}")
+            fail("Success를 예상했지만 CompensationFailed를 받음: ${originalError.message}")
     }
 }
 
 /**
- * Asserts that the SagaResult is Failed and returns the context.
+ * SagaResult가 Failed인지 검증하고 컨텍스트 반환.
  */
 fun <T : SagaContext> SagaResult<T>.shouldBeFailed(): SagaResult.Failed<T> =
     when (this) {
         is SagaResult.Success ->
-            fail("Expected Failed but got Success with $stepsExecuted steps")
+            fail("Failed를 예상했지만 $stepsExecuted 단계가 실행된 Success를 받음")
 
         is SagaResult.Failed -> this
-        is SagaResult.CompensationFailed -> fail("Expected Failed but got CompensationFailed")
+        is SagaResult.CompensationFailed -> fail("Failed를 예상했지만 CompensationFailed를 받음")
     }
 
 /**
- * Asserts that the SagaResult failed at the specified step.
+ * SagaResult가 지정된 단계에서 실패했는지 검증.
  */
 fun <T : SagaContext> SagaResult<T>.shouldBeFailedAt(stepName: String): SagaResult.Failed<T> {
     val result = shouldBeFailed()
@@ -134,24 +134,24 @@ fun <T : SagaContext> SagaResult<T>.shouldBeFailedAt(stepName: String): SagaResu
 }
 
 /**
- * Asserts that the SagaResult is CompensationFailed.
+ * SagaResult가 CompensationFailed인지 검증.
  */
 fun <T : SagaContext> SagaResult<T>.shouldBeCompensationFailed(): SagaResult.CompensationFailed<T> =
     when (this) {
-        is SagaResult.Success -> fail("Expected CompensationFailed but got Success")
-        is SagaResult.Failed -> fail("Expected CompensationFailed but got Failed")
+        is SagaResult.Success -> fail("CompensationFailed를 예상했지만 Success를 받음")
+        is SagaResult.Failed -> fail("CompensationFailed를 예상했지만 Failed를 받음")
         is SagaResult.CompensationFailed -> this
     }
 
 /**
- * Exception thrown when simulating a step failure in tests.
+ * 테스트에서 단계 실패를 시뮬레이션할 때 발생하는 예외.
  */
 class SimulatedStepFailureException(
     stepName: String,
-) : RuntimeException("Simulated failure for step: $stepName")
+) : RuntimeException("단계 시뮬레이션 실패: $stepName")
 
 /**
- * Spy for tracking saga step executions in tests.
+ * 테스트에서 Saga 단계 실행을 추적하는 스파이.
  */
 class SagaStepSpy {
     private val executedStepsList = mutableListOf<String>()

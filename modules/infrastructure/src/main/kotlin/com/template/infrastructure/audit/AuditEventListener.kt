@@ -10,11 +10,11 @@ import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 
 /**
- * Event listener for audit events.
+ * 감사 이벤트 리스너.
  *
- * Listens to AuditEvent and persists them to the database.
- * Uses @TransactionalEventListener to ensure events are processed
- * after the main transaction commits successfully.
+ * AuditEvent를 수신하여 데이터베이스에 영속화합니다.
+ * @TransactionalEventListener를 사용하여 메인 트랜잭션이
+ * 성공적으로 커밋된 후에 이벤트가 처리되도록 보장합니다.
  */
 @Component
 class AuditEventListener(
@@ -23,10 +23,10 @@ class AuditEventListener(
     private val log = LoggerFactory.getLogger(javaClass)
 
     /**
-     * Handle audit event after transaction commits.
+     * 트랜잭션 커밋 후 감사 이벤트를 처리합니다.
      *
-     * Uses AFTER_COMMIT phase to ensure the main business transaction
-     * succeeded before persisting the audit log.
+     * 메인 비즈니스 트랜잭션이 성공한 후에
+     * 감사 로그를 영속화하도록 AFTER_COMMIT 단계를 사용합니다.
      */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -46,7 +46,7 @@ class AuditEventListener(
             auditLogRepository.save(entity)
 
             log.debug(
-                "Audit log persisted: action={}, entityType={}, entityId={}, performedBy={}",
+                "감사 로그 영속화됨: action={}, entityType={}, entityId={}, performedBy={}",
                 event.action,
                 event.entityType,
                 event.entityId,
@@ -54,7 +54,7 @@ class AuditEventListener(
             )
         } catch (e: Exception) {
             log.error(
-                "Failed to persist audit log: action={}, entityType={}, entityId={}, error={}",
+                "감사 로그 영속화 실패: action={}, entityType={}, entityId={}, error={}",
                 event.action,
                 event.entityType,
                 event.entityId,
@@ -65,16 +65,16 @@ class AuditEventListener(
     }
 
     /**
-     * Fallback handler for non-transactional contexts.
+     * 비트랜잭션 컨텍스트를 위한 폴백 핸들러.
      *
-     * Some operations might not run in a transaction context.
-     * This listener handles those cases.
+     * 일부 작업은 트랜잭션 컨텍스트 없이 실행될 수 있습니다.
+     * 이 리스너는 해당 경우를 처리합니다.
      */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMPLETION, fallbackExecution = true)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun handleAuditEventFallback(event: AuditEvent) {
-        // Only process if not already handled by AFTER_COMMIT listener
-        // The fallbackExecution=true ensures this runs even without transaction
+        // AFTER_COMMIT 리스너에서 이미 처리된 경우에만 처리
+        // fallbackExecution=true는 트랜잭션 없이도 실행되도록 보장
     }
 }

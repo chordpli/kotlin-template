@@ -10,6 +10,11 @@ import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.core.ProducerFactory
 import org.springframework.kafka.support.serializer.JsonSerializer
 
+/**
+ * Kafka 프로듀서 설정.
+ *
+ * String 키와 JSON 값 직렬화를 사용한 KafkaTemplate을 제공합니다.
+ */
 @Configuration
 @ConditionalOnProperty(
     prefix = "spring.kafka",

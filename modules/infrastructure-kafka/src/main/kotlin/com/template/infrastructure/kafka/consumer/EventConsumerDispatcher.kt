@@ -16,29 +16,29 @@ import org.springframework.stereotype.Component
 private val logger = KotlinLogging.logger {}
 
 /**
- * Central dispatcher for routing CloudEvents to appropriate consumers.
+ * CloudEvents를 적절한 컨슈머로 라우팅하는 중앙 디스패처.
  *
- * This component:
- * 1. Receives CloudEvents from Kafka
- * 2. Deserializes the event payload
- * 3. Routes to the appropriate [DomainEventConsumer]
- * 4. Handles errors and acknowledgment
+ * 이 컴포넌트는:
+ * 1. Kafka에서 CloudEvents를 수신
+ * 2. 이벤트 페이로드를 역직렬화
+ * 3. 적절한 [DomainEventConsumer]로 라우팅
+ * 4. 에러와 승인을 처리
  *
- * ## Configuration
+ * ## 설정
  *
- * To use this dispatcher, create consumer implementations and register them:
+ * 이 디스패처를 사용하려면 컨슈머 구현을 생성하고 등록하세요:
  *
  * ```kotlin
  * @Component
  * class MyEventConsumer : DomainEventConsumer<MyEvent>() {
  *     override val eventType = "com.template.my-event"
  *     override suspend fun handleEvent(event: MyEvent, metadata: EventMetadata) {
- *         // Handle event
+ *         // 이벤트 처리
  *     }
  * }
  * ```
  *
- * The dispatcher will automatically discover and use registered consumers.
+ * 디스패처는 등록된 컨슈머를 자동으로 검색하고 사용합니다.
  *
  * @see DomainEventConsumer
  * @see MultiEventConsumer
@@ -55,9 +55,9 @@ class EventConsumerDispatcher(
     private val eventTypeRegistry: EventTypeRegistry,
 ) {
     /**
-     * Listens to the domain events topic and dispatches to appropriate consumers.
+     * 도메인 이벤트 토픽을 수신하고 적절한 컨슈머로 디스패치합니다.
      *
-     * Configure the topic name via `kafka.topics.domain-events` property.
+     * `kafka.topics.domain-events` 속성을 통해 토픽 이름을 설정하세요.
      */
     @KafkaListener(
         topics = ["\${kafka.topics.domain-events:domain-events}"],
@@ -72,7 +72,7 @@ class EventConsumerDispatcher(
         val metadata = EventMetadata.from(cloudEvent)
 
         logger.debug {
-            "Received event: type=$eventType, id=${metadata.eventId}, " +
+            "이벤트 수신됨: type=$eventType, id=${metadata.eventId}, " +
                 "topic=${record.topic()}, partition=${record.partition()}, offset=${record.offset()}"
         }
 
@@ -83,9 +83,9 @@ class EventConsumerDispatcher(
             acknowledgment?.acknowledge()
         } catch (e: Exception) {
             logger.error(e) {
-                "Failed to dispatch event: type=$eventType, id=${metadata.eventId}"
+                "이벤트 디스패치 실패: type=$eventType, id=${metadata.eventId}"
             }
-            // Let the error handler deal with retry/DLT
+            // 에러 핸들러가 재시도/DLT를 처리하도록 함
             throw e
         }
     }
@@ -96,21 +96,21 @@ class EventConsumerDispatcher(
     ) {
         val eventType = cloudEvent.type
 
-        // Try single event consumers first
+        // 먼저 단일 이벤트 컨슈머 시도
         val singleConsumer = singleEventConsumers.find { it.canHandle(eventType) }
         if (singleConsumer != null) {
             dispatchToSingleConsumer(singleConsumer, cloudEvent, metadata)
             return
         }
 
-        // Try multi-event consumers
+        // 다중 이벤트 컨슈머 시도
         val multiConsumer = multiEventConsumers.find { it.canHandle(eventType) }
         if (multiConsumer != null) {
             dispatchToMultiConsumer(multiConsumer, cloudEvent, metadata)
             return
         }
 
-        logger.warn { "No consumer found for event type: $eventType" }
+        logger.warn { "이벤트 타입에 대한 컨슈머를 찾을 수 없음: $eventType" }
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -121,13 +121,13 @@ class EventConsumerDispatcher(
     ) {
         try {
             if (!consumer.beforeHandle(metadata)) {
-                logger.debug { "Consumer skipped event: type=${metadata.eventType}, id=${metadata.eventId}" }
+                logger.debug { "컨슈머가 이벤트를 건너뜀: type=${metadata.eventType}, id=${metadata.eventId}" }
                 return
             }
 
             val eventClass =
                 eventTypeRegistry.getEventClass(metadata.eventType)
-                    ?: throw IllegalStateException("No class registered for event type: ${metadata.eventType}")
+                    ?: throw IllegalStateException("이벤트 타입에 등록된 클래스 없음: ${metadata.eventType}")
 
             val event = deserializeEvent(cloudEvent, eventClass) as E
             consumer.handleEvent(event, metadata)
@@ -145,7 +145,7 @@ class EventConsumerDispatcher(
     ) {
         val eventClass =
             eventTypeRegistry.getEventClass(metadata.eventType)
-                ?: throw IllegalStateException("No class registered for event type: ${metadata.eventType}")
+                ?: throw IllegalStateException("이벤트 타입에 등록된 클래스 없음: ${metadata.eventType}")
 
         val event = deserializeEvent(cloudEvent, eventClass)
         consumer.handleEvent(event, metadata)
@@ -160,14 +160,14 @@ class EventConsumerDispatcher(
                 cloudEvent,
                 PojoCloudEventDataMapper.from(objectMapper, eventClass),
             )
-        return data?.value ?: throw IllegalStateException("Event data is null")
+        return data?.value ?: throw IllegalStateException("이벤트 데이터가 null임")
     }
 }
 
 /**
- * Registry for mapping event types to their corresponding classes.
+ * 이벤트 타입을 해당 클래스에 매핑하기 위한 레지스트리.
  *
- * Register event types at application startup:
+ * 애플리케이션 시작 시 이벤트 타입을 등록하세요:
  *
  * ```kotlin
  * @Configuration
@@ -185,38 +185,38 @@ class EventTypeRegistry {
     private val registry = mutableMapOf<String, Class<out DomainEvent>>()
 
     /**
-     * Registers an event type to its class.
+     * 이벤트 타입을 해당 클래스에 등록합니다.
      */
     fun register(
         eventType: String,
         eventClass: Class<out DomainEvent>,
     ) {
         registry[eventType] = eventClass
-        logger.debug { "Registered event type: $eventType -> ${eventClass.simpleName}" }
+        logger.debug { "이벤트 타입 등록됨: $eventType -> ${eventClass.simpleName}" }
     }
 
     /**
-     * Registers an event type using Kotlin class.
+     * Kotlin 클래스를 사용하여 이벤트 타입을 등록합니다.
      */
     final inline fun <reified E : DomainEvent> register(eventType: String) {
         register(eventType, E::class.java)
     }
 
     /**
-     * Gets the event class for a given type.
+     * 주어진 타입에 대한 이벤트 클래스를 가져옵니다.
      */
     fun getEventClass(eventType: String): Class<out DomainEvent>? = registry[eventType]
 
     /**
-     * Returns all registered event types.
+     * 등록된 모든 이벤트 타입을 반환합니다.
      */
     fun registeredTypes(): Set<String> = registry.keys.toSet()
 }
 
 /**
- * Auto-configuration for registering domain event types.
+ * 도메인 이벤트 타입 등록을 위한 자동 설정.
  *
- * Extend this class to configure event type mappings:
+ * 이벤트 타입 매핑을 설정하려면 이 클래스를 확장하세요:
  *
  * ```kotlin
  * @Configuration
