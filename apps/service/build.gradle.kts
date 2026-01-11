@@ -4,6 +4,7 @@
  * 모든 도메인 모듈을 통합하는 Spring Boot REST API.
  */
 plugins {
+    alias(libs.plugins.spring.boot)
     id("template.application-conventions")
     id("template.jpa-conventions")
 }

@@ -8,6 +8,7 @@ import io.cloudevents.jackson.PojoCloudEventDataMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.runBlocking
 import org.apache.kafka.clients.consumer.ConsumerRecord
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.kafka.support.Acknowledgment
 import org.springframework.stereotype.Component
@@ -43,6 +44,10 @@ private val logger = KotlinLogging.logger {}
  * @see MultiEventConsumer
  */
 @Component
+@ConditionalOnProperty(
+    prefix = "spring.kafka",
+    name = ["bootstrap-servers"],
+)
 class EventConsumerDispatcher(
     private val singleEventConsumers: List<DomainEventConsumer<*>>,
     private val multiEventConsumers: List<MultiEventConsumer>,
@@ -193,7 +198,7 @@ class EventTypeRegistry {
     /**
      * Registers an event type using Kotlin class.
      */
-    inline fun <reified E : DomainEvent> register(eventType: String) {
+    final inline fun <reified E : DomainEvent> register(eventType: String) {
         register(eventType, E::class.java)
     }
 

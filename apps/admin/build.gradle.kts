@@ -4,6 +4,7 @@
  * Administrative portal for system management and monitoring.
  */
 plugins {
+    alias(libs.plugins.spring.boot)
     id("template.application-conventions")
     id("template.jpa-conventions")
 }

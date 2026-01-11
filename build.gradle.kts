@@ -11,6 +11,22 @@
  * - apps/api             : Spring Boot REST API application
  */
 
+plugins {
+    alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.kotlin.spring) apply false
+    alias(libs.plugins.kotlin.jpa) apply false
+    alias(libs.plugins.spring.boot) apply false
+}
+
 group = "com.template"
 version = "0.0.1-SNAPSHOT"
 description = "Kotlin Hexagonal Architecture Template"
+
+subprojects {
+    // Apply kotlin-spring and kotlin-jpa plugins after kotlin plugin is applied
+    // This ensures Spring-annotated classes and JPA entities are properly opened
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        apply(plugin = "org.jetbrains.kotlin.plugin.spring")
+        apply(plugin = "org.jetbrains.kotlin.plugin.jpa")
+    }
+}

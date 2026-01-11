@@ -2,6 +2,7 @@ package com.template.infrastructure.kafka.config
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.kafka.common.serialization.StringDeserializer
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -29,6 +30,10 @@ private val logger = KotlinLogging.logger {}
  */
 @EnableKafka
 @Configuration
+@ConditionalOnProperty(
+    prefix = "spring.kafka",
+    name = ["bootstrap-servers"],
+)
 class KafkaConsumerConfig(
     private val properties: KafkaProperties,
     private val topicProperties: KafkaTopicProperties,
