@@ -148,7 +148,7 @@ class DistributedLock(
             end
             """.trimIndent()
 
-        val result =
+        val result: Long? =
             redisTemplate.execute(
                 org.springframework.data.redis.core.script
                     .DefaultRedisScript(script, Long::class.java),
