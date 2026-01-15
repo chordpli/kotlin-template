@@ -1,6 +1,6 @@
 package com.template.infrastructure.outbox
 
-import com.template.infrastructure.persistence.MinimalBaseEntity
+import com.template.jpa.entity.MinimalBaseEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
