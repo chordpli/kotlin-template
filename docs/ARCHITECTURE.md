@@ -110,7 +110,7 @@ kotlin-template/
 │
 ├── 📁 modules/                 # 라이브러리 모듈
 │   ├── 📁 common/              # 공통 유틸리티 (순수 Kotlin)
-│   ├── 📁 common-jpa/          # JPA 공통 (Auditing, BaseEntity)
+│   ├── 📁 infrastucture-jpa/          # JPA 공통 (Auditing, BaseEntity)
 │   ├── 📁 core/                # 헥사고날 핵심 추상화
 │   ├── 📁 infrastructure/      # 공통 인프라 (Outbox, Saga)
 │   ├── 📁 infrastructure-kafka/# Kafka 메시징 어댑터
@@ -164,7 +164,7 @@ kotlin-template/
 | 모듈 | 역할 | 의존성 | 프레임워크 |
 |------|-----|-------|-----------|
 | `common` | ID 생성, 페이지네이션, 예외 | 없음 | 순수 Kotlin |
-| `common-jpa` | JPA Auditing, BaseEntity | common | Spring Data |
+| `infrastucture-jpa` | JPA Auditing, BaseEntity | common | Spring Data |
 | `core` | 헥사고날 추상화 (Port, UseCase, EventStore) | common | 순수 Kotlin |
 | `infrastructure` | Outbox, Saga, 공통 어댑터 | core | Spring |
 | `infrastructure-kafka` | Kafka Producer/Consumer | core | Spring Kafka |

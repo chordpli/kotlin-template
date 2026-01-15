@@ -35,8 +35,8 @@ Kotlin Template 프로젝트의 데이터베이스 테이블 설계 규칙입니
 > **주의**: 인덱스는 실제 쿼리 패턴이 확정된 후에만 추가합니다.
 
 ### 1.4 Unique Constraint 명명
-- 형식: `{table}_{column}_key` 또는 `uk_{table}_{column}`
-- 예: `users_email_key`, `uk_orders_order_number`
+- 형식: `uk_{table}_{column}`
+- 예: `uk_orders_order_number`
 
 ### 1.5 Foreign Key 컬럼 명명
 - 기본: `{entity}_id`
@@ -46,10 +46,6 @@ Kotlin Template 프로젝트의 데이터베이스 테이블 설계 규칙입니
 > **FK 규칙**:
 > - FK 제약조건(FOREIGN KEY CONSTRAINT)은 **생성하지 않음** (애플리케이션 레벨에서 관리)
 > - FK 컬럼에는 **인덱스를 기본 생성** (JOIN 성능 보장)
-
-### 1.6 Enum Type 명명
-- 형식: `{domain}_{name}_type`
-- 예: `user_status_type`, `order_status_type`, `payment_method_type`
 
 ---
 
@@ -63,7 +59,7 @@ Kotlin Template 프로젝트의 데이터베이스 테이블 설계 규칙입니
 -- PK
 id          BIGINT       NOT NULL,                      -- PK (TSID, 애플리케이션 생성)
 
--- 낙관적 락
+-- 낙관적 락 -- 고민쓰
 version     BIGINT       NOT NULL DEFAULT 0,            -- 낙관적 락 버전
 
 -- Audit
@@ -175,16 +171,6 @@ COMMENT ON COLUMN users.email IS '이메일 (Unique)';
 COMMENT ON COLUMN users.user_id IS '사용자 ID (FK: users.id)';
 ```
 
-### 5.2 코멘트 형식
-
-| 유형 | 형식 | 예시 |
-|------|------|------|
-| PK | `{설명} (PK, TSID)` | `'사용자 ID (PK, TSID)'` |
-| FK | `{설명} (FK: {table}.{column})` | `'사용자 ID (FK: users.id)'` |
-| Unique | `{설명} (Unique)` | `'이메일 (Unique)'` |
-| 일반 | `{설명}` | `'현재 잔액'` |
-| Version | `낙관적 락 버전` | `'낙관적 락 버전'` |
-
 ---
 
 ## 6. 데이터 타입 규칙
@@ -232,31 +218,12 @@ COMMENT ON COLUMN users.user_id IS '사용자 ID (FK: users.id)';
 
 ## 7. ENUM 규칙
 
-### 7.1 PostgreSQL ENUM 생성
-```sql
--- ENUM 타입 먼저 생성
-CREATE TYPE user_status_type AS ENUM (
-    'PENDING_VERIFICATION',
-    'ACTIVE',
-    'INACTIVE',
-    'SUSPENDED',
-    'DELETED'
-);
-
--- 테이블에서 사용
-CREATE TABLE users (
-    ...
-    status user_status_type NOT NULL DEFAULT 'PENDING_VERIFICATION',
-    ...
-);
-```
-
-### 7.2 ENUM 값 명명
+### 7.1 ENUM 값 명명
 - **UPPER_SNAKE_CASE** 사용
 - 명확한 의미 전달
 - 예: `PENDING_VERIFICATION`, `PAYMENT_COMPLETED`, `REFUND_REQUESTED`
 
-### 7.3 공통 ENUM 패턴
+### 7.2 공통 ENUM 패턴
 
 ```sql
 -- 일반 상태
@@ -273,7 +240,7 @@ CREATE TYPE payment_status_type AS ENUM (
 );
 ```
 
-### 7.4 JPA 매핑
+### 7.3 JPA 매핑
 ```kotlin
 @Enumerated(EnumType.STRING)
 @Column(nullable = false, length = 30)
@@ -336,6 +303,8 @@ COMMENT ON COLUMN {table_name}.updated_by IS '수정자 ID';
 COMMENT ON COLUMN {table_name}.deleted_at IS '삭제일시 (UTC, Soft Delete)';
 COMMENT ON COLUMN {table_name}.deleted_by IS '삭제자 ID';
 ```
+
+인덱스 사용시, 실행계획 꼭 사용 후 설정하기
 
 ---
 
@@ -505,7 +474,7 @@ class UserJpaEntity(
 - [ ] 모든 시간 필드는 `Instant` 타입 사용
 
 ---
-
+-- flyaway 설정 -> 서윤님
 ## 변경 이력
 
 | 버전 | 일자 | 변경 내용 |
