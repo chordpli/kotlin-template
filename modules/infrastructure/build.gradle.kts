@@ -15,7 +15,7 @@ plugins {
 dependencies {
     // Project modules
     "api"(projects.modules.common)
-    "api"(projects.modules.commonJpa) // JPA auditing, base entities
+    "api"(projects.modules.infrastructureJpa) // JPA auditing, base entities
     "api"(projects.modules.core)
 
     // Kotlin
@@ -34,7 +34,7 @@ dependencies {
     // kapt needs access to project module classes for stub generation
     "kapt"(projects.modules.core)
     "kapt"(projects.modules.common)
-    "kapt"(projects.modules.commonJpa)
+    "kapt"(projects.modules.infrastructureJpa)
 
     // Logging
     "implementation"(libs.bundles.logging)

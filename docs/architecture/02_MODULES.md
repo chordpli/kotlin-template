@@ -13,7 +13,7 @@ kotlin-template
 ├── 📂 modules                  # 재사용 가능한 라이브러리 및 도메인
 │   ├── 📦 core                 # [핵심] 헥사고날 아키텍처 추상화 (Domain, UseCase, Port)
 │   ├── 📦 common               # 유틸리티, 공통 예외, 헬퍼 클래스, Value Objects
-│   ├── 📦 common-jpa           # JPA 공통 설정, Auditing, BaseEntity
+│   ├── 📦 infrastructure-jpa           # JPA 공통 설정, Auditing, BaseEntity
 │   ├── 📦 infrastructure       # 공통 인프라 어댑터 (Outbox, Saga 등)
 │   ├── 📦 infrastructure-kafka # Kafka 메시징 어댑터 (Producer/Consumer)
 │   ├── 📦 infrastructure-redis # Redis 캐싱/세션 어댑터
@@ -45,7 +45,7 @@ kotlin-template
 *   **특징**:
     *   **Self-contained**: 도메인 모델, 유스케이스 구현, 영속성 어댑터(JPA)까지 모두 포함합니다.
     *   하지만 패키지 구조로 **Domain**과 **Infrastructure**를 엄격히 분리합니다.
-*   **의존성**: `core`, `infrastructure`, `common-jpa`
+*   **의존성**: `core`, `infrastructure`, `infrastructure-jpa`
 *   **패키지 경로**: `com.template.domains.user`
 
 ### 2-1. Infrastructure Modules
@@ -83,9 +83,9 @@ kotlin-template
     *   필요한 도메인 모듈(`modules:user` 등)을 의존성으로 추가하여 조립
 *   **의존성**: 모든 필요한 `modules:*`
 
-### 4. `modules:common` & `modules:common-jpa`
+### 4. `modules:common` & `modules:infrastructure-jpa`
 *   **common**: `Result` 타입, `Money` Value Object, 시간 유틸, TSID 생성기 등 순수 Kotlin 유틸리티.
-*   **common-jpa**: JPA 설정, `BaseTimeEntity`(생성/수정 시간) 등 Spring Data JPA 관련 공통 코드.
+*   **infrastructure-jpa**: JPA 설정, `BaseTimeEntity`(생성/수정 시간) 등 Spring Data JPA 관련 공통 코드.
 
 > **Ground Rules 참조**: `common` 모듈에는 [proposal.md의 Data Type Standards](../proposal.md#22-data-type-standards)에 정의된 표준 타입들이 구현되어 있습니다.
 
@@ -103,7 +103,7 @@ kotlin-template
                  │                               │
                  ├──► [modules:core] ────────────┤
                  │                               │
-                 └──► [modules:common-jpa] ──────► [modules:common]
+                 └──► [modules:infrastructure-jpa] ──────► [modules:common]
 
 [Test Dependencies]
 [modules:test-fixtures] ──┬──► [modules:core]

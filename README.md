@@ -20,9 +20,9 @@ kotlin-template/
 │   ├── service/          # Service API (port 8080)
 │   └── admin/            # Admin API (port 8081)
 ├── modules/
-│   ├── common/           # Shared utilities, exceptions, Result type
-│   ├── common-jpa/       # JPA auditing, base entities
-│   ├── core/             # Hexagonal core abstractions (ports, use cases)
+│   ├── common/			# Shared utilities, exceptions, Result type
+│   ├── infrastructure-jpa/ # JPA auditing, base entities
+│   ├── core/			# Pure domain (entities, ports, use cases)
 │   ├── infrastructure/   # Persistence adapters (JPA)
 │   ├── infrastructure-kafka/  # Kafka adapters
 │   ├── infrastructure-redis/  # Redis adapters

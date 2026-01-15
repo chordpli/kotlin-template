@@ -361,7 +361,7 @@ private fun buildClassImporter(): JavaClasses {
         listOf(
             // Core modules
             "modules/common/build/classes/kotlin/main",
-            "modules/common-jpa/build/classes/kotlin/main",
+            "modules/infrastructure-jpa/build/classes/kotlin/main",
             "modules/core/build/classes/kotlin/main",
             // Infrastructure modules
             "modules/infrastructure/build/classes/kotlin/main",

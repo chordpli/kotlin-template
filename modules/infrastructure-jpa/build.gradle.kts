@@ -1,5 +1,5 @@
 /**
- * Common JPA Module
+ * Infrastructure JPA Module
  *
  * JPA infrastructure components shared across modules:
  * - Base entities with auditing

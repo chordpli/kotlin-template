@@ -23,7 +23,7 @@ dependencyResolutionManagement {
 
 // Core modules
 include("modules:common")          // Shared utilities, exceptions, Result type
-include("modules:common-jpa")      // JPA auditing, base entities (no business logic)
+include("modules:infrastructure-jpa") // JPA auditing, base entities (no business logic)
 include("modules:core")            // Hexagonal core abstractions (pure domain)
 include("modules:infrastructure")  // Project-specific persistence adapters
 include("modules:infrastructure-kafka") // Kafka adapters

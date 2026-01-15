@@ -3,7 +3,7 @@
 package com.template.infrastructure.persistence
 
 /**
- * 하위 호환성을 위한 common-jpa 모듈 재내보내기(re-export).
+ * 하위 호환성을 위한 infrastructure-jpa 모듈 재내보내기(re-export).
  *
  * 새 코드는 com.template.jpa.entity 패키지에서 직접 import해야 합니다.
  *
