@@ -61,36 +61,6 @@ interface ExtendedRepository<T : AggregateRoot<ID>, ID> : Repository<T, ID> {
 }
 
 /**
- * 페이지네이션을 지원하는 리포지토리.
- */
-interface PagingRepository<T : AggregateRoot<ID>, ID> : ExtendedRepository<T, ID> {
-    /**
-     * 애그리거트의 페이지를 반환합니다.
-     */
-    fun findAll(
-        page: Int,
-        size: Int,
-    ): Page<T>
-}
-
-/**
- * 간단한 페이지 표현 (오프셋 기반).
- * @deprecated 더 나은 확장성을 위해 CursorPage를 사용하세요.
- */
-@Deprecated("커서 기반 페이지네이션을 위해 CursorPage를 사용하세요", ReplaceWith("CursorPage<T>"))
-data class Page<T>(
-    val content: List<T>,
-    val page: Int,
-    val size: Int,
-    val totalElements: Long,
-    val totalPages: Int,
-) {
-    val hasNext: Boolean = page < totalPages - 1
-    val hasPrevious: Boolean = page > 0
-    val isEmpty: Boolean = content.isEmpty()
-}
-
-/**
  * 커서 기반 페이지네이션을 지원하는 리포지토리.
  *
  * 커서 기반 페이지네이션은 다음을 제공합니다:

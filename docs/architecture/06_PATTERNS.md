@@ -263,7 +263,7 @@ interface GetUserUseCase {
     fun execute(userId: UserId): UserDto?
 }
 interface ListUsersUseCase {
-    fun execute(query: ListUsersQuery): Page<UserDto>
+    fun execute(query: ListUsersQuery): CursorPage<UserDto>
 }
 ```
 

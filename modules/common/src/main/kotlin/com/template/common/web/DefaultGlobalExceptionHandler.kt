@@ -4,6 +4,7 @@ import com.template.common.exception.BusinessException
 import com.template.common.exception.DuplicateEntityException
 import com.template.common.exception.EntityNotFoundException
 import com.template.common.exception.ForbiddenException
+import com.template.common.exception.InvalidStateException
 import com.template.common.exception.UnauthorizedException
 import com.template.common.exception.ValidationException
 import org.springframework.dao.OptimisticLockingFailureException
@@ -69,6 +70,12 @@ abstract class DefaultGlobalExceptionHandler : AbstractGlobalExceptionHandler() 
         ex: ForbiddenException,
         request: WebRequest,
     ): ProblemDetail = handleForbidden(ex, request)
+
+    @ExceptionHandler(InvalidStateException::class)
+    fun onInvalidState(
+        ex: InvalidStateException,
+        request: WebRequest,
+    ): ProblemDetail = handleInvalidState(ex, request)
 
     @ExceptionHandler(BusinessException::class)
     fun onBusinessException(

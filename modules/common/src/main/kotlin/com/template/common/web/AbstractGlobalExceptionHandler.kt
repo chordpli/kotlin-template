@@ -5,6 +5,7 @@ import com.template.common.exception.BusinessException
 import com.template.common.exception.DuplicateEntityException
 import com.template.common.exception.EntityNotFoundException
 import com.template.common.exception.ForbiddenException
+import com.template.common.exception.InvalidStateException
 import com.template.common.exception.UnauthorizedException
 import com.template.common.exception.ValidationException
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -112,6 +113,21 @@ abstract class AbstractGlobalExceptionHandler : ResponseEntityExceptionHandler()
             detail = ex.message,
         ).also {
             logger.warn { "권한 없음: ${ex.message}" }
+        }
+
+    protected open fun handleInvalidState(
+        ex: InvalidStateException,
+        request: WebRequest,
+    ): ProblemDetail =
+        createProblemDetail(
+            errorCode = ErrorCode.BUSINESS_RULE_VIOLATION,
+            detail = ex.message,
+            customCode = ex.errorCode,
+        ).apply {
+            ex.currentState?.let { setProperty("currentState", it) }
+            ex.targetState?.let { setProperty("targetState", it) }
+        }.also {
+            logger.warn { "잘못된 상태 전이: ${ex.message}" }
         }
 
     protected open fun handleBusinessException(
