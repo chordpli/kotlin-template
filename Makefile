@@ -62,13 +62,13 @@ all: clean build test ## Clean, build, and test
 #==============================================================================
 # Code Quality
 #==============================================================================
-lint: ## Check code style with ktlint
-	@echo "$(GREEN)Checking code style...$(RESET)"
-	$(GRADLE) ktlintCheck
+lint: ## [CI] Check code style and quality (Read-only)
+	@echo "$(GREEN)Checking code style and quality...$(RESET)"
+	$(GRADLE) ktlintCheck detekt
 
-format: ## Format code with ktlint
-	@echo "$(GREEN)Formatting code...$(RESET)"
-	$(GRADLE) ktlintFormat
+format: ## [Local] Format code style and check quality
+	@echo "$(GREEN)Formatting code and checking quality...$(RESET)"
+	$(GRADLE) ktlintFormat detekt
 
 detekt: ## Run static analysis with detekt
 	@echo "$(GREEN)Running static analysis...$(RESET)"
