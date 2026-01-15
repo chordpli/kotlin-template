@@ -48,6 +48,7 @@ private val logger = KotlinLogging.logger {}
     prefix = "spring.kafka",
     name = ["bootstrap-servers"],
 )
+@Suppress("TooGenericExceptionCaught")
 class EventConsumerDispatcher(
     private val singleEventConsumers: List<DomainEventConsumer<*>>,
     private val multiEventConsumers: List<MultiEventConsumer>,

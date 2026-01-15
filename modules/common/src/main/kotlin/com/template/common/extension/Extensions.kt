@@ -65,8 +65,7 @@ inline fun Boolean.ifFalse(block: () -> Unit): Boolean {
 /**
  * 시간 확장 함수
  */
-fun Instant.toLocalDateTime(zoneId: ZoneId = ZoneId.systemDefault()): LocalDateTime =
-    LocalDateTime.ofInstant(this, zoneId)
+fun Instant.toLocalDateTime(zoneId: ZoneId = ZoneId.systemDefault()): LocalDateTime = LocalDateTime.ofInstant(this, zoneId)
 
 fun LocalDateTime.toInstant(zoneId: ZoneId = ZoneId.systemDefault()): Instant = this.atZone(zoneId).toInstant()
 

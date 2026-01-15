@@ -22,6 +22,7 @@ import java.time.Duration
  * ```
  */
 @ConfigurationProperties(prefix = "app.redis")
+@Suppress("MagicNumber")
 data class RedisProperties(
     /**
      * 모든 Redis 키에 적용되는 전역 접두사.

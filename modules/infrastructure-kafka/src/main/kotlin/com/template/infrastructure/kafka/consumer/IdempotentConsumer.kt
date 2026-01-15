@@ -40,6 +40,7 @@ private val logger = KotlinLogging.logger {}
  * @param E 도메인 이벤트 타입
  * @see IdempotencyStore
  */
+@Suppress("TooGenericExceptionCaught")
 abstract class IdempotentDomainEventConsumer<E : DomainEvent>(
     private val idempotencyStore: IdempotencyStore,
 ) : DomainEventConsumer<E>() {
@@ -47,7 +48,11 @@ abstract class IdempotentDomainEventConsumer<E : DomainEvent>(
      * 처리된 이벤트 ID를 보관할 기간.
      * 보관 기간을 커스터마이즈하려면 오버라이드하세요.
      */
-    open val retentionPeriod: Duration = Duration.ofDays(7)
+    open val retentionPeriod: Duration = Duration.ofDays(DEFAULT_RETENTION_DAYS)
+
+    companion object {
+        const val DEFAULT_RETENTION_DAYS = 7L
+    }
 
     /**
      * 아직 처리되지 않은 이벤트를 처리합니다.
@@ -193,10 +198,11 @@ class InMemoryIdempotencyStore : IdempotencyStore {
  * ) = IdempotencyDecorator(delegate, store)
  * ```
  */
+@Suppress("TooGenericExceptionCaught")
 class IdempotencyDecorator<E : DomainEvent>(
     private val delegate: DomainEventConsumer<E>,
     private val idempotencyStore: IdempotencyStore,
-    private val retentionPeriod: Duration = Duration.ofDays(7),
+    private val retentionPeriod: Duration = Duration.ofDays(IdempotentDomainEventConsumer.DEFAULT_RETENTION_DAYS),
 ) : DomainEventConsumer<E>() {
     override val eventType: String get() = delegate.eventType
     override val consumerGroup: String get() = delegate.consumerGroup

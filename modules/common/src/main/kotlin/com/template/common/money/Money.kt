@@ -277,7 +277,6 @@ data class Money private constructor(
         /**
          * 지정된 통화의 0 금액 Money를 생성합니다.
          */
-        fun zero(currency: Currency = Currency.DEFAULT): Money =
-            Money(BigDecimal.ZERO.setScale(currency.decimalPlaces), currency)
+        fun zero(currency: Currency = Currency.DEFAULT): Money = Money(BigDecimal.ZERO.setScale(currency.decimalPlaces), currency)
     }
 }

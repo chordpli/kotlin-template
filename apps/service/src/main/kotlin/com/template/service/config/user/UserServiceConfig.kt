@@ -84,8 +84,7 @@ class UserServiceConfig {
     fun getUserByIdUseCase(userRepository: UserRepositoryPort): GetUserByIdUseCase = GetUserByIdService(userRepository)
 
     @Bean
-    fun getUserByEmailUseCase(userRepository: UserRepositoryPort): GetUserByEmailUseCase =
-        GetUserByEmailService(userRepository)
+    fun getUserByEmailUseCase(userRepository: UserRepositoryPort): GetUserByEmailUseCase = GetUserByEmailService(userRepository)
 
     @Bean
     fun getUsersUseCase(userRepository: UserRepositoryPort): GetUsersUseCase = GetUsersService(userRepository)

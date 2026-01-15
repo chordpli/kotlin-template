@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional
  * 동기 및 비동기 감사 로깅 기능을 제공합니다.
  */
 @Service
+@Suppress("TooGenericExceptionCaught")
 class AuditServiceImpl(
     private val auditLogRepository: AuditLogRepository,
 ) : AuditService {

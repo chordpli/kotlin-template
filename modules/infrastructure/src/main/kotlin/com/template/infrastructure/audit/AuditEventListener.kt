@@ -17,6 +17,7 @@ import org.springframework.transaction.event.TransactionalEventListener
  * 성공적으로 커밋된 후에 이벤트가 처리되도록 보장합니다.
  */
 @Component
+@Suppress("TooGenericExceptionCaught")
 class AuditEventListener(
     private val auditLogRepository: AuditLogRepository,
 ) {

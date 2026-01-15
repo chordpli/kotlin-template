@@ -13,6 +13,7 @@ data class SagaProperties(
     /**
      * Saga 복구 관련 설정
      */
+    @Suppress("MagicNumber")
     data class RecoveryProperties(
         /** 복구 기능 활성화 여부 */
         val enabled: Boolean = true,

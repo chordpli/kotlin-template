@@ -65,14 +65,20 @@ all: clean build test ## Clean, build, and test
 lint: ## [CI] Check code style and quality (Read-only)
 	@echo "$(GREEN)Checking code style and quality...$(RESET)"
 	$(GRADLE) ktlintCheck detekt
+	@echo "$(GREEN)Check complete. See reports at:$(RESET)"
+	@echo "  build/reports/detekt/detekt.html"
 
 format: ## [Local] Format code style and check quality
 	@echo "$(GREEN)Formatting code and checking quality...$(RESET)"
 	$(GRADLE) ktlintFormat detekt
+	@echo "$(GREEN)Format complete. See reports at:$(RESET)"
+	@echo "  build/reports/detekt/detekt.html"
 
 detekt: ## Run static analysis with detekt
 	@echo "$(GREEN)Running static analysis...$(RESET)"
 	$(GRADLE) detekt
+	@echo "$(GREEN)Analysis complete. Report available at:$(RESET)"
+	@echo "  build/reports/detekt/detekt.html"
 
 #==============================================================================
 # Infrastructure (Docker Compose)

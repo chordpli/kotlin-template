@@ -37,11 +37,17 @@ private val logger = KotlinLogging.logger {}
     havingValue = "true",
     matchIfMissing = true,
 )
+@Suppress("TooGenericExceptionCaught") // 캐시 장애가 애플리케이션 로직에 영향을 주지 않도록 모든 예외를 처리합니다 (Fail-Safe)
 class CacheService(
     private val redisTemplate: RedisTemplate<String, Any>,
     private val redisProperties: RedisProperties,
     private val objectMapper: ObjectMapper,
 ) {
+    private companion object {
+        const val REDIS_TTL_KEY_NOT_FOUND = -2L
+        const val REDIS_TTL_NO_EXPIRY = -1L
+    }
+
     /**
      * 캐시에서 값을 가져옵니다.
      *
@@ -246,7 +252,7 @@ class CacheService(
             redisTemplate.getExpire(fullKey)
         } catch (e: Exception) {
             logger.warn(e) { "캐시 TTL 조회 실패: key=$fullKey" }
-            -2L
+            REDIS_TTL_KEY_NOT_FOUND
         }
     }
 

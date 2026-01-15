@@ -90,9 +90,7 @@ class KafkaConsumerConfig(
     }
 
     @Bean
-    fun kafkaListenerContainerFactory(
-        kafkaErrorHandler: CommonErrorHandler,
-    ): ConcurrentKafkaListenerContainerFactory<String, Any> =
+    fun kafkaListenerContainerFactory(kafkaErrorHandler: CommonErrorHandler): ConcurrentKafkaListenerContainerFactory<String, Any> =
         ConcurrentKafkaListenerContainerFactory<String, Any>().apply {
             consumerFactory = consumerFactory()
             setCommonErrorHandler(kafkaErrorHandler)

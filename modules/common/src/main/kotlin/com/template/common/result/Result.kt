@@ -28,6 +28,7 @@ sealed class Result<out T, out E> {
             error: () -> E,
         ): Result<T, E> = if (value != null) success(value) else failure(error())
 
+        @Suppress("TooGenericExceptionCaught")
         inline fun <T> catching(block: () -> T): Result<T, Throwable> =
             try {
                 success(block())

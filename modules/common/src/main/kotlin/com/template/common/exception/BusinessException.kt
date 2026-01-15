@@ -41,8 +41,7 @@ open class EntityNotFoundException(
         /**
          * 사용자 정의 메시지로 EntityNotFoundException을 생성합니다.
          */
-        fun withMessage(message: String): EntityNotFoundException =
-            EntityNotFoundException("Entity", "unknown", message)
+        fun withMessage(message: String): EntityNotFoundException = EntityNotFoundException("Entity", "unknown", message)
     }
 }
 

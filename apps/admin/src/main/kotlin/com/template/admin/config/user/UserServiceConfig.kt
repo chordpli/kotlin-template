@@ -56,10 +56,8 @@ class UserServiceConfig {
     // ===========================================
 
     @Bean
-    fun getUserByIdUseCase(userRepository: UserRepositoryPort): GetUserByIdUseCase =
-        GetUserByIdService(userRepository)
+    fun getUserByIdUseCase(userRepository: UserRepositoryPort): GetUserByIdUseCase = GetUserByIdService(userRepository)
 
     @Bean
-    fun getUsersUseCase(userRepository: UserRepositoryPort): GetUsersUseCase =
-        GetUsersService(userRepository)
+    fun getUsersUseCase(userRepository: UserRepositoryPort): GetUsersUseCase = GetUsersService(userRepository)
 }

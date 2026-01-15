@@ -179,8 +179,7 @@ object ApiVersionRequestContext {
      * @param request HTTP 요청
      * @return 버전 상태 또는 설정되지 않은 경우 null
      */
-    fun getVersionStatus(request: HttpServletRequest): VersionStatus? =
-        request.getAttribute(VERSION_STATUS_ATTRIBUTE) as? VersionStatus
+    fun getVersionStatus(request: HttpServletRequest): VersionStatus? = request.getAttribute(VERSION_STATUS_ATTRIBUTE) as? VersionStatus
 
     /**
      * 요청에서 전체 SupportedApiVersion을 가져옵니다.

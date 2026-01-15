@@ -1,0 +1,65 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch: # 수동 실행 허용
+
+jobs:
+  build-and-test:
+    name: 🏗️ Build & Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: ☕ Set up JDK 24
+        uses: actions/setup-java@v4
+        with:
+          java-version: '24'
+          distribution: 'temurin'
+
+      - name: 🐘 Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          # Gradle Build Scan을 비활성화하고 캐싱을 최적화합니다.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+
+      - name: 🔍 Lint & Static Analysis
+        run: make lint
+
+      - name: 🧪 Run Tests
+        run: make test
+        # TestContainers는 GitHub Actions ubuntu-latest 환경에서 도커가 기본 지원되므로 별도 설정 없이 작동합니다.
+
+      - name: 🏗️ Build All Modules
+        run: make build
+
+      - name: 🐳 Test Docker Build (Service)
+        run: make docker-build-service
+
+      - name: 🐳 Test Docker Build (Admin)
+        run: make docker-build-admin
+
+      - name: 📊 Upload Test Results
+        if: always() # 테스트가 실패해도 리포트는 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            **/build/test-results/test/TEST-*.xml
+            **/build/reports/tests/test/index.html
+          retention-days: 7
+
+      - name: 📈 Upload Lint Reports
+        if: failure() # 린트 실패 시 리포트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            **/build/reports/detekt/detekt.html
+            **/build/reports/ktlint/
+          retention-days: 7
