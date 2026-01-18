@@ -13,7 +13,26 @@ AI assistant guidance for this Kotlin/Spring Boot Hexagonal Architecture templat
 
 ## AI File Structure
 
-Symbolic links all point to this file: `claude.md`, `gemini.md`, `.clinerules`, `.cursor/rules/general-instructions.mdc`, `.github/copilot-instructions.md`
+This project is configured so that various AI code assistants can use consistent guidelines:
+
+- **agents.md** (this file): The unified guide source for all AI assistants
+- **Symbolic links** (all pointing to agents.md):
+  - `claude.md` → For Claude AI
+  - `gemini.md` → For Google Gemini
+  - `.clinerules` → For Cline
+  - `.cursor/rules/general-instructions.mdc` → For Cursor
+  - `.github/copilot-instructions.md` → For GitHub Copilot
+
+**Important**: Modifying only the agents.md file will automatically reflect changes across all AI tools.
+
+---
+
+## Mandatory Guidelines
+
+- **🚨 CRITICAL: ALWAYS create or update AGENTS.md files when working with modules** - See "AGENTS.md Creation and Update Rules" section below. THIS IS MANDATORY.
+- Follow existing code patterns and conventions in `modules/domains/user/` (reference implementation)
+- Use `make format` before committing (ktlint)
+- **📝 Documentation Tone**: Korean docs use polite ~요/~해요 style ("이 기능을 사용해요")
 
 ---
 
@@ -53,6 +72,44 @@ Standards:
   Pagination: Cursor-based
 ```
 
+---
+
+## Module-Specific Guidelines
+
+**Important: For detailed guidelines for each module, refer to the AGENTS.md file in that directory.**
+
+### Main Module AGENTS.md File Locations
+
+| Module | Path | Description |
+|--------|------|-------------|
+| **User Domain** | [`modules/domains/user/AGENTS.md`](modules/domains/user/AGENTS.md) | **Reference implementation** - Copy this for new domains |
+| **Core** | [`modules/core/AGENTS.md`](modules/core/AGENTS.md) | Hexagonal abstractions (Spring-free!) |
+| **Common** | [`modules/common/AGENTS.md`](modules/common/AGENTS.md) | TSID, Result, Pagination utilities |
+
+### Planned AGENTS.md (Create when working on these)
+
+| Module | Path | Description |
+|--------|------|-------------|
+| Infrastructure | `modules/infrastructure/AGENTS.md` | Event publishing, Outbox, Saga |
+| Infrastructure-Kafka | `modules/infrastructure-kafka/AGENTS.md` | Kafka adapters |
+| Infrastructure-Redis | `modules/infrastructure-redis/AGENTS.md` | Redis adapters |
+| Test Fixtures | `modules/test-fixtures/AGENTS.md` | TestContainers, test utilities |
+| Service App | `apps/service/AGENTS.md` | REST API endpoints |
+| Admin App | `apps/admin/AGENTS.md` | Admin Portal endpoints |
+
+### When to Refer to Which AGENTS.md
+
+| Task | Refer to |
+|------|----------|
+| Creating new domain module | [`modules/domains/user/AGENTS.md`](modules/domains/user/AGENTS.md) |
+| Adding UseCase/Command/Query | [`modules/core/AGENTS.md`](modules/core/AGENTS.md) |
+| Working with TSID/Result/Pagination | [`modules/common/AGENTS.md`](modules/common/AGENTS.md) |
+| Adding Value Object | [`modules/domains/user/AGENTS.md`](modules/domains/user/AGENTS.md) (see vo/ section) |
+| Adding Domain Event | [`modules/domains/user/AGENTS.md`](modules/domains/user/AGENTS.md) (see event/ section) |
+| Creating JPA adapter | [`modules/domains/user/AGENTS.md`](modules/domains/user/AGENTS.md) (see adapter/ section) |
+
+---
+
 ## Critical Rules (MUST Follow)
 
 ### Architecture Rules
@@ -79,24 +136,25 @@ Standards:
 ```
 Need new entity ID?
   └─→ Use TSID: UserId(TsidGenerator.generate())
+  └─→ See: modules/common/AGENTS.md
 
 Operation can fail?
   └─→ Return Result<Success, Error>
-  └─→ Define sealed class for error types
+  └─→ Define sealed interface for error types
+  └─→ See: modules/common/AGENTS.md
 
 Creating new domain?
   └─→ Copy modules/domains/user/ structure exactly
-  └─→ Follow: domain/model/, domain/vo/, domain/event/, domain/error/
-  └─→ Follow: application/port/input/, application/port/output/, application/service/
-  └─→ Follow: adapter/output/persistence/
+  └─→ See: modules/domains/user/AGENTS.md
+
+Adding UseCase/Port interface?
+  └─→ Follow patterns in modules/core/
+  └─→ See: modules/core/AGENTS.md
 
 Adding Spring dependency to domain?
   └─→ STOP. Move it to application or adapter layer.
+  └─→ See: modules/core/AGENTS.md
 ```
-
-### Documentation Style
-
-- Korean docs: Use **~요/~해요** style ("이 기능을 사용해요")
 
 ---
 
@@ -148,24 +206,7 @@ Adapter → Domain             Application → Adapter (direct)
 
 ---
 
-## Module AGENTS.md (Create as Needed)
-
-Currently no subdirectory AGENTS.md files exist. Create them when:
-- Module has 3+ important files
-- Complex business logic exists
-- Special patterns introduced
-- AI frequently makes mistakes
-
-Planned locations:
-- `modules/core/AGENTS.md` - Hexagonal abstractions
-- `modules/common/AGENTS.md` - Utilities
-- `modules/domains/user/AGENTS.md` - Reference domain implementation
-- `modules/infrastructure/AGENTS.md` - Event publishing, Outbox
-- `modules/test-fixtures/AGENTS.md` - Test templates
-
----
-
-## Commands
+## Quick Development Commands
 
 ### Essential
 
@@ -193,95 +234,117 @@ make dev-service    # infra + Service API
 
 ---
 
-## Key Patterns (Copy These)
+## 🚨 AGENTS.md Creation and Update Rules
 
-### Value Object (ID)
+**This section contains mandatory rules that all AI assistants must follow. Ignoring these will compromise project quality and consistency.**
 
-```kotlin
-// modules/domains/{domain}/domain/vo/{Name}Id.kt
-@JvmInline
-value class UserId(override val value: Long) : SingleValueObject<Long> {
-    companion object {
-        fun generate(): UserId = UserId(TsidGenerator.generate())
-        fun from(value: Long): UserId = UserId(value)
-    }
-}
+### ⚡ MANDATORY: When to Create/Update AGENTS.md
+
+AI assistants **must** create or update AGENTS.md files in the following situations:
+
+#### 1. When AGENTS.md Creation is Required
+
+- 📁 **Modules containing 3 or more important files**
+- 🔧 **When working on modules with complex business logic**
+- 🎯 **When introducing special patterns or conventions** to a module
+- ⚠️ **Complex modules where other AIs are likely to make mistakes**
+- 🤔 **Modules where you think "This is complicated to explain..."** (Subjective judgment is OK!)
+- 🔄 **Modules that are complexly connected to other modules**
+- 🌐 **When dealing with tacit knowledge of external libraries/APIs** or **undocumented behavior**
+
+#### 2. When AGENTS.md Update is Required
+
+- ✏️ **When adding/deleting major files** → Update "Key Files" section
+- 🔄 **When introducing new patterns** → Update "Code Patterns" section
+- 📦 **When changing dependencies** → Update "Dependencies" section
+- 🐛 **When discovering new caveats** → Update "Gotchas" section
+- 🤦 **When experiencing mistakes or trial-and-error** → Add "AI 어시스턴트를 위한 교훈" section
+- 💡 **When applying workarounds or temporary solutions** → Must be documented
+
+### ⚡ HOW TO: AGENTS.md Management Process
+
+```
+1️⃣ Start working on module
+   ↓
+2️⃣ Check if AGENTS.md exists
+   ↓
+3️⃣ [If not] 3+ files or complex logic? → Create AGENTS.md and add reference to this root file
+   [If exists] Verify it matches current state
+   ↓
+4️⃣ Perform code work
+   ↓
+5️⃣ Check if AGENTS.md update is needed
+   ↓
+6️⃣ [If needed] Update AGENTS.md
 ```
 
-### Value Object (Validated String)
+### ⚡ ENFORCEMENT: If These Rules Are Not Followed
 
-```kotlin
-// modules/domains/{domain}/domain/vo/{Name}.kt
-@JvmInline
-value class Email(override val value: String) : SingleValueObject<String> {
-    init {
-        require(value.matches(EMAIL_REGEX)) { "Invalid email format: $value" }
-    }
-    companion object {
-        private val EMAIL_REGEX = "^[A-Za-z0-9+_.-]+@(.+)$".toRegex()
-        fun from(value: String): Email = Email(value)
-    }
-}
+- ❌ **Other AI assistants will generate incorrect code**
+- ❌ **Hexagonal architecture violations will occur**
+- ❌ **Spring dependencies will leak into domain layer**
+- ❌ **Repeated mistakes like using UUID instead of TSID**
+
+### 📝 Checklist for AI Assistants Before Completing Work
+
+- [ ] If you modified 3+ files → Did you create/update AGENTS.md?
+- [ ] If there's logic that's "complicated to explain" → Did you create AGENTS.md?
+- [ ] If you introduced new patterns → Did you document in AGENTS.md?
+- [ ] If you changed dependencies → Did you update AGENTS.md Dependencies section?
+- [ ] **If you struggled during debugging** → Did you add "AI 어시스턴트를 위한 교훈" section?
+- [ ] **If you made a mistake** → Did you record why you made it and how you resolved it?
+- [ ] **If you applied a workaround** → Did you specify why it was needed and when it can be removed?
+
+**⚠️ REMEMBER: AGENTS.md management is mandatory, not optional!**
+
+---
+
+## 💪 AGENTS.md Active Utilization Guide
+
+### Core Tool for AI Collaboration
+
+AGENTS.md is not just a document but a **core tool for AI collaboration**:
+
+- 🎯 **Sharing Mistakes**: One AI's mistakes become learning material for all AIs
+- 🔄 **Passing on Experience**: Record trial-and-error and debugging processes as-is
+- 💡 **Documenting Tacit Knowledge**: Things like "Strangely, it only works this way"
+- 🚀 **Improving Efficiency**: Next AI won't repeat the same struggles
+
+### Content That Should Be Actively Recorded
+
+1. **Debugging Journey**: Processes like "I initially thought it was A but it was B"
+2. **Parts Where You Struggled**: "I struggled here for 30 minutes, and it turned out..."
+3. **Unexpected Behavior**: "It's not in the docs, but in reality..."
+4. **Temporary Solutions**: "It's not perfect, but for now this way..."
+5. **Realizations**: "Ah! So that's why it works this way!"
+
+### Writing Example
+
+```markdown
+## 🤔 AI 어시스턴트를 위한 교훈
+
+### 교훈 1: create() vs reconstitute() 혼동
+처음 User 도메인 구현할 때 DB에서 조회한 엔티티를 `create()`로 변환했어요.
+
+- **문제**: 모든 조회마다 `UserCreatedEvent`가 발생하는 버그!
+- **실수 원인**: 팩토리 메서드 용도를 혼동
+- **해결**: `reconstitute()` 분리 - DB 복원용 (이벤트 X)
+- **교훈**: 팩토리 메서드는 용도별로 분리, 이름으로 의도를 명확히 표현
 ```
 
-### UseCase + Service
+### DO
 
-```kotlin
-// Port: modules/domains/{domain}/application/port/input/{Name}UseCase.kt
-interface CreateUserUseCase : UseCase<CreateUserCommand, Result<User, UserError>>
-data class CreateUserCommand(val email: String, val name: String) : Command
+- ✅ Record problems encountered and solutions during actual development
+- ✅ Write specifically so other AIs don't repeat the same mistakes
+- ✅ Actively document tacit knowledge and special cases not in external documentation
+- ✅ Include concrete code examples (correct and incorrect)
 
-// Service: modules/domains/{domain}/application/service/{Name}Service.kt
-@Service
-@Transactional
-class CreateUserService(
-    private val userRepository: UserRepositoryPort,
-    private val eventPublisher: EventPublisher,
-) : CreateUserUseCase {
-    override fun execute(command: CreateUserCommand): Result<User, UserError> {
-        // 1. Validate → 2. Create domain → 3. Save → 4. Publish events
-        val user = User.create(Email.from(command.email), UserName.from(command.name))
-        val saved = userRepository.save(user)
-        eventPublisher.publishAll(saved.domainEvents())
-        saved.clearDomainEvents()
-        return Result.Success(saved)
-    }
-}
-```
+### DON'T
 
-### Domain Event
-
-```kotlin
-// modules/domains/{domain}/domain/event/{Name}Event.kt
-data class UserCreatedEvent(
-    override val eventId: Long = TsidGenerator.generate(),
-    override val occurredAt: Instant = Instant.now(),
-    val userId: UserId,
-    val email: Email,
-) : DomainEvent {
-    override val aggregateType: String = "User"
-    override val aggregateId: String = userId.value.toString()
-    override val eventType: String = "com.template.user.user-created"
-}
-```
-
-### Controller
-
-```kotlin
-// apps/service/src/main/kotlin/.../web/{domain}/{Name}Controller.kt
-@RestController
-@RequestMapping("/api/v1/users")
-class UserController(private val createUserUseCase: CreateUserUseCase) {
-    @PostMapping
-    fun createUser(@Valid @RequestBody request: CreateUserRequest): ResponseEntity<UserResponse> {
-        return when (val result = createUserUseCase.execute(CreateUserCommand(request.email, request.name))) {
-            is Result.Success -> ResponseEntity.created(URI.create("/api/v1/users/${result.value.id.value}"))
-                .body(UserResponse.from(result.value))
-            is Result.Failure -> handleError(result.error)
-        }
-    }
-}
-```
+- ❌ **Don't imagine and write about difficulties without actually developing**
+- ❌ **Don't approach from a human perspective** (This is for AI!)
+- ❌ **Don't arbitrarily change the AGENTS.md filename** (e.g., `config.AGENTS.md` ❌)
+- ❌ **Don't write lengthy explanations** - Keep it concise and actionable
 
 ---
 
@@ -345,7 +408,7 @@ Run architecture tests: `./gradlew :apps:service:test --tests "*ArchitectureTest
 │ PRIORITY: Security > Architecture > Domain Purity > Patterns    │
 ├─────────────────────────────────────────────────────────────────┤
 │ NEW ID:        UserId(TsidGenerator.generate())                 │
-│ NEW ERROR:     sealed class XxxError : DomainError              │
+│ NEW ERROR:     sealed interface XxxError : DomainError          │
 │ RETURN TYPE:   Result<Success, XxxError>                        │
 │ VALUE OBJECT:  @JvmInline value class Xxx(val value: T)         │
 ├─────────────────────────────────────────────────────────────────┤
@@ -358,6 +421,11 @@ Run architecture tests: `./gradlew :apps:service:test --tests "*ArchitectureTest
 │ REFERENCE IMPLEMENTATION: modules/domains/user/                 │
 │ ARCHITECTURE TESTS: apps/service/.../ArchitectureTest.kt        │
 ├─────────────────────────────────────────────────────────────────┤
+│ MODULE AGENTS.md:                                               │
+│   📖 User Domain: modules/domains/user/AGENTS.md                │
+│   📖 Core:        modules/core/AGENTS.md                        │
+│   📖 Common:      modules/common/AGENTS.md                      │
+├─────────────────────────────────────────────────────────────────┤
 │ COMMANDS:                                                       │
 │   make build       make test       make format                  │
 │   make infra-up    make dev-service                             │
@@ -368,5 +436,6 @@ Run architecture tests: `./gradlew :apps:service:test --tests "*ArchitectureTest
 
 ## Changelog
 
-- 2025-01-18: Major revision for AI optimization (priority hierarchy, decision trees, quick reference)
+- 2026-01-18: Major revision with module-specific AGENTS.md linking and mandatory guidelines
+- 2026-01-18: Created sub-module AGENTS.md files (user, core, common)
 - 2024-XX-XX: Initial AGENTS.md creation
