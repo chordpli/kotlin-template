@@ -33,6 +33,10 @@ dependencies {
     "runtimeOnly"(libs.postgresql)
     "runtimeOnly"(libs.h2)
 
+    // Flyway (DB 마이그레이션)
+    "implementation"(libs.flyway.core)
+    "runtimeOnly"(libs.flyway.database.postgresql)
+
     // QueryDSL
     "implementation"(libs.bundles.querydsl)
     "kapt"(libs.querydsl.apt) {

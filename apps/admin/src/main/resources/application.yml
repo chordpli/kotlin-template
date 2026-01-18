@@ -10,26 +10,6 @@ spring:
   aop:
     proxy-target-class: false
 
-  datasource:
-    driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:template;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    username: sa
-    password:
-
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-        use_sql_comments: true
-
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
-
 # Admin runs on different port
 server:
   port: 8081
@@ -52,15 +32,9 @@ springdoc:
     groups-order: asc
     urls-primary-name: "0. All Admin APIs"
 
-logging:
-  level:
-    root: INFO
-    com.template: DEBUG
-    org.hibernate.SQL: DEBUG
-
 # Application Configuration
 app:
-  # Event publisher: spring (default) | kafka-direct | outbox | outbox-kafka
+  # Event publisher: spring (default) | kafka-direct | outbox
   event:
     publisher: spring
 
@@ -83,7 +57,7 @@ app:
 
   # Redis Configuration
   redis:
-    enabled: false  # Disabled in local profile (no Redis required)
+    enabled: false
     key-prefix: template-admin
     default-ttl: 1h
     cache-ttl:
@@ -100,17 +74,6 @@ spring:
     activate:
       on-profile: local
 
-  # Disable Kafka in local profile
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
-
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-
   datasource:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5432/template
@@ -119,40 +82,26 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
 
-  h2:
-    console:
-      enabled: false
+  flyway:
+    enabled: false  # 마이그레이션은 service 앱에서 실행
 
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      acks: all
-      retries: 3
-    consumer:
-      group-id: ${spring.application.name}-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: com.template.*
+  # Disable Kafka in local profile
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
 
-  data:
-    redis:
-      host: localhost
-      port: 6379
-
-app:
-  event:
-    publisher: outbox-kafka
-  kafka:
-    auto-create-topics: true
-  redis:
-    enabled: true
+logging:
+  level:
+    root: INFO
+    com.template: DEBUG
+    org.hibernate.SQL: DEBUG
 
 ---
 spring:
@@ -171,9 +120,8 @@ spring:
       ddl-auto: validate
     show-sql: false
 
-  h2:
-    console:
-      enabled: false
+  flyway:
+    enabled: false  # 마이그레이션은 service 앱에서 실행
 
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
@@ -204,7 +152,7 @@ logging:
 
 app:
   event:
-    publisher: outbox-kafka
+    publisher: outbox
   outbox:
     enabled: true
     batch-size: 200
