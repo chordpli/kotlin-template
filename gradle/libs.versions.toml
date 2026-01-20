@@ -23,6 +23,7 @@ hibernate = "6.6.4.Final"
 postgresql = "42.7.4"
 h2 = "2.3.232"
 querydsl = "7.0"
+flyway = "11.20.2"
 
 # ID Generation
 tsid = "2.1.2"
@@ -93,6 +94,8 @@ hibernate-core = { module = "org.hibernate.orm:hibernate-core", version.ref = "h
 # Database
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 
 # ID Generation
 hypersistence-tsid = { module = "io.hypersistence:hypersistence-tsid", version.ref = "tsid" }
