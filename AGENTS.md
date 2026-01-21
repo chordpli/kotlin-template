@@ -434,8 +434,45 @@ Run architecture tests: `./gradlew :apps:service:test --tests "*ArchitectureTest
 
 ---
 
+## Claude Code Configuration (`.claude/`)
+
+이 프로젝트는 [everything-claude-code](https://github.com/affaan-m/everything-claude-code) 패턴을 기반으로 Claude Code 전용 설정을 제공합니다.
+
+### Directory Structure
+
+```
+.claude/
+├── agents/           # 전문 에이전트 (tdd-guide, architect, code-reviewer)
+├── skills/           # 워크플로우 가이드 (kotlin-patterns, hexagonal-patterns)
+├── commands/         # 슬래시 커맨드 (/tdd, /arch-review, /domain-create)
+├── rules/            # 항상 적용 규칙 (kotlin-style, hexagonal-rules, testing-rules)
+└── hooks/            # 자동화 훅 설정
+```
+
+### Quick Commands
+
+| Command | Usage | Description |
+|---------|-------|-------------|
+| `/tdd` | `/tdd "feature desc"` | TDD 워크플로우 시작 |
+| `/arch-review` | `/arch-review --module user` | 헥사고날 아키텍처 검토 |
+| `/domain-create` | `/domain-create order` | 새 도메인 모듈 생성 |
+
+### Agents
+
+| Agent | Activation | Purpose |
+|-------|------------|---------|
+| `tdd-guide` | 기능 구현, 버그 수정 | TDD Red-Green-Refactor 강제 |
+| `architect` | 새 모듈, 설계 논의 | 헥사고날 아키텍처 검증 |
+| `code-reviewer` | PR 리뷰 | 코드 품질/보안 검토 |
+| `build-resolver` | 빌드 실패 | Gradle 빌드 오류 해결 |
+
+**자세한 내용**: [`.claude/README.md`](.claude/README.md) 참조
+
+---
+
 ## Changelog
 
+- 2026-01-21: Added `.claude/` configuration (everything-claude-code pattern)
 - 2026-01-18: Major revision with module-specific AGENTS.md linking and mandatory guidelines
 - 2026-01-18: Created sub-module AGENTS.md files (user, core, common)
 - 2024-XX-XX: Initial AGENTS.md creation
