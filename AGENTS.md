@@ -434,45 +434,45 @@ Run architecture tests: `./gradlew :apps:service:test --tests "*ArchitectureTest
 
 ---
 
-## Claude Code Configuration (`.claude/`)
+## Agent Configuration (`.agent/`)
 
-이 프로젝트는 [everything-claude-code](https://github.com/affaan-m/everything-claude-code) 패턴을 기반으로 Claude Code 전용 설정을 제공합니다.
+This project provides dedicated AI assistant settings based on the [everything-claude-code](https://github.com/affaan-m/everything-claude-code) pattern.
 
 ### Directory Structure
 
 ```
-.claude/
-├── agents/           # 전문 에이전트 (tdd-guide, architect, code-reviewer)
-├── skills/           # 워크플로우 가이드 (kotlin-patterns, hexagonal-patterns)
-├── commands/         # 슬래시 커맨드 (/tdd, /arch-review, /domain-create)
-├── rules/            # 항상 적용 규칙 (kotlin-style, hexagonal-rules, testing-rules)
-└── hooks/            # 자동화 훅 설정
+.agent/
+├── agents/           # Specialized agents (tdd-guide, architect, code-reviewer)
+├── skills/           # Workflow guides (kotlin-patterns, hexagonal-patterns)
+├── commands/         # Slash commands (/tdd, /arch-review, /domain-create)
+├── rules/            # Always-on rules (kotlin-style, hexagonal-rules, testing-rules)
+└── hooks/            # Automation hooks
 ```
 
 ### Quick Commands
 
 | Command | Usage | Description |
 |---------|-------|-------------|
-| `/tdd` | `/tdd "feature desc"` | TDD 워크플로우 시작 |
-| `/arch-review` | `/arch-review --module user` | 헥사고날 아키텍처 검토 |
-| `/domain-create` | `/domain-create order` | 새 도메인 모듈 생성 |
+| `/tdd` | `/tdd "feature desc"` | Start TDD workflow |
+| `/arch-review` | `/arch-review --module user` | Review hexagonal architecture |
+| `/domain-create` | `/domain-create order` | Create new domain module |
 
 ### Agents
 
 | Agent | Activation | Purpose |
 |-------|------------|---------|
-| `tdd-guide` | 기능 구현, 버그 수정 | TDD Red-Green-Refactor 강제 |
-| `architect` | 새 모듈, 설계 논의 | 헥사고날 아키텍처 검증 |
-| `code-reviewer` | PR 리뷰 | 코드 품질/보안 검토 |
-| `build-resolver` | 빌드 실패 | Gradle 빌드 오류 해결 |
+| `tdd-guide` | Feature impl, bug fix | Enforce TDD Red-Green-Refactor |
+| `architect` | New module, design discussion | Validate hexagonal architecture |
+| `code-reviewer` | PR review | Review code quality/security |
+| `build-resolver` | Build failure | Resolve Gradle build errors |
 
-**자세한 내용**: [`.claude/README.md`](.claude/README.md) 참조
+**Details**: [`.agent/README.md`](.agent/README.md) reference
 
 ---
 
 ## Changelog
 
-- 2026-01-21: Added `.claude/` configuration (everything-claude-code pattern)
+- 2026-01-21: Added `.agent/` configuration (everything-claude-code pattern)
 - 2026-01-18: Major revision with module-specific AGENTS.md linking and mandatory guidelines
 - 2026-01-18: Created sub-module AGENTS.md files (user, core, common)
 - 2024-XX-XX: Initial AGENTS.md creation

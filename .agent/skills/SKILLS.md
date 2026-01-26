@@ -237,4 +237,4 @@ test -f docs/{domain}/{feature}/TODOLIST.md && grep -q "PR #" docs/{domain}/{fea
 | `hexagonal-patterns/SKILL.md` | 헥사고날 패턴 |
 | `tdd-workflow/SKILL.md` | TDD 워크플로우 |
 | `implement/references/PATTERNS.md` | 코드 패턴 레퍼런스 |
-| `.claude/rules/` | 아키텍처, 보안, 스타일, 테스트 규칙 |
+| `.agent/rules/` | 아키텍처, 보안, 스타일, 테스트 규칙 |

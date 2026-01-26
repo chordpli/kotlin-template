@@ -232,7 +232,7 @@ external:
 
 ## 규칙 참조
 
-자세한 보안 규칙은 `.claude/rules/security.md`를 참고해요.
+자세한 보안 규칙은 `.agent/rules/security.md`를 참고해요.
 
 ## ✅ 완료 조건
 

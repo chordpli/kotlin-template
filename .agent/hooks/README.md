@@ -46,5 +46,5 @@ settings.json 또는 settings.local.json에서 hooks를 설정해요.
 ### 스크립트 실행 권한 오류
 
 ```bash
-chmod +x .claude/hooks/*.sh
+chmod +x .agent/hooks/*.sh
 ```

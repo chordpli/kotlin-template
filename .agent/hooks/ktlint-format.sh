@@ -65,7 +65,7 @@ fi
 if [[ -n "$ERRORS" ]]; then
     echo -e "\n⚠️  아키텍처/보안 규칙 위반 감지:"
     echo -e "$ERRORS"
-    echo -e "\n📖 자세한 규칙은 .claude/rules/ 디렉토리를 참고해요"
+    echo -e "\n📖 자세한 규칙은 .agent/rules/ 디렉토리를 참고해요"
     exit 1
 fi
 

@@ -1,6 +1,6 @@
 # Skill Improvement Guide
 
-이 문서는 `.claude/skills/` 내 skill 파일들을 개선할 때 참고한 원칙, 패턴, 근거를 정리합니다.
+이 문서는 `.agent/skills/` 내 skill 파일들을 개선할 때 참고한 원칙, 패턴, 근거를 정리합니다.
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### 1.1 Primary Reference: skill-creator
 
-**위치**: `.claude/skills/skill-creator/SKILL.md`
+**위치**: `.agent/skills/skill-creator/SKILL.md`
 
 skill-creator는 skill 작성의 공식 가이드로, 다음 원칙을 정의합니다:
 
@@ -31,7 +31,7 @@ skill-creator는 skill 작성의 공식 가이드로, 다음 원칙을 정의합
 
 ### 1.3 SuperClaude Framework
 
-**위치**: `~/.claude/` (사용자 전역 설정)
+**위치**: `~/.agent/` (사용자 전역 설정)
 
 SuperClaude의 원칙들이 skill 설계에 영향:
 
@@ -497,9 +497,9 @@ description: "스킬 설명"             # 트리거 키워드 포함
 ## 10. 참고 문헌
 
 ### 내부 문서
-- `.claude/skills/skill-creator/SKILL.md` - Skill 작성 공식 가이드
-- `~/.claude/PRINCIPLES.md` - SuperClaude 원칙
-- `~/.claude/MODES.md` - 운영 모드
+- `.agent/skills/skill-creator/SKILL.md` - Skill 작성 공식 가이드
+- `~/.agent/PRINCIPLES.md` - SuperClaude 원칙
+- `~/.agent/MODES.md` - 운영 모드
 - `/CLAUDE.md` - 프로젝트 아키텍처
 
 ### 외부 문서

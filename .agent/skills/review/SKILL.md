@@ -168,10 +168,10 @@ git diff main...HEAD
 ## 규칙 참조
 
 자세한 규칙은 다음 파일을 참고해요:
-- `.claude/rules/architecture.md`
-- `.claude/rules/security.md`
-- `.claude/rules/codestyle.md`
-- `.claude/rules/testing.md`
+- `.agent/rules/architecture.md`
+- `.agent/rules/security.md`
+- `.agent/rules/codestyle.md`
+- `.agent/rules/testing.md`
 
 ## ✅ 완료 조건
 
@@ -198,9 +198,9 @@ git diff --cached --name-only | head -1 && echo "✅ Review target exists"
 | staged 변경사항 없음 | git add 미실행 | `git add <files>` 후 재실행 |
 | 브랜치 비교 실패 | main 브랜치 미존재 | `git fetch origin main` 또는 기준 브랜치 확인 |
 | 대용량 diff 타임아웃 | 변경 파일 과다 | `--file` 옵션으로 파일별 리뷰 |
-| 규칙 파일 미발견 | rules/ 디렉토리 누락 | `.claude/rules/` 경로 확인 |
+| 규칙 파일 미발견 | rules/ 디렉토리 누락 | `.agent/rules/` 경로 확인 |
 | False Positive 과다 | 규칙 과잉 적용 | 컨텍스트 확인, 예외 케이스 문서화 |
-| Critical 판정 이의 | 규칙 해석 차이 | `.claude/rules/` 원본 확인, 팀 논의 |
+| Critical 판정 이의 | 규칙 해석 차이 | `.agent/rules/` 원본 확인, 팀 논의 |
 | 테스트 파일 검사 오류 | 테스트 규칙 다름 | `--skip-test` 옵션 또는 테스트 규칙 분리 |
 
 ## 관련 Skills
