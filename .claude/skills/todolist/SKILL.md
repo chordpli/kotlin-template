@@ -277,9 +277,13 @@ test -f docs/{domain}/{feature}/TODOLIST.md && grep -q "PR #1" docs/{domain}/{fe
 
 | 문제 | 원인 | 해결 |
 |------|------|------|
-| PR이 너무 큼 | 분해 부족 | 레이어별로 더 분리 |
-| 의존성 순환 | 분해 순서 오류 | Domain → Adapter 순서 유지 |
-| 파일 누락 | 체크리스트 부족 | 헥사고날 레이어별 확인 |
+| PR이 너무 큼 | 분해 부족 | 레이어별로 더 분리, S/M 크기 유지 |
+| 의존성 순환 | 분해 순서 오류 | Domain → Repository → Service → Controller 순서 유지 |
+| 파일 누락 | 체크리스트 부족 | 헥사고날 레이어별 확인, TECH_SPEC 참조 |
+| Acceptance 기준 불명확 | 검증 방법 미정의 | Gradle 명령어, 테스트 결과 명시 |
+| 테스트 PR 누락 | 테스트 분리 안 함 | Integration Test PR 별도 추가 |
+| 크기 추정 오류 | 과소/과대 추정 | 레퍼런스 구현 라인 수 참조 |
+| 진행 상황 추적 실패 | Status 업데이트 누락 | TodoWrite 연동, Legend 사용 |
 
 ## 관련 Skills
 

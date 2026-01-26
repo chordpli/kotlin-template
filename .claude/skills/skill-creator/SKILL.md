@@ -353,3 +353,12 @@ After testing the skill, users may request improvements. Often this happens righ
 2. Notice struggles or inefficiencies
 3. Identify how SKILL.md or bundled resources should be updated
 4. Implement changes and test again
+
+## 관련 Skills
+
+| Skill | 용도 |
+|-------|------|
+| `/implement` | 스킬 구현 |
+| `/validate` | 스킬 검증 |
+
+> 📖 **전체 Skill 목록**: [SKILLS.md](../SKILLS.md)

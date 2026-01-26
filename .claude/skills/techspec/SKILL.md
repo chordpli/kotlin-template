@@ -323,9 +323,13 @@ interface VerifyEmailUseCase : UseCase<VerifyEmailCommand, Result<User, Verifica
 
 | 문제 | 원인 | 해결 |
 |------|------|------|
-| API 일관성 부족 | 기존 패턴 미참조 | 기존 Controller 참조 |
-| 에러 코드 중복 | 전역 에러 코드 미확인 | 공통 에러 코드 확인 |
-| Port 설계 오류 | 헥사고날 이해 부족 | modules/core/ 참조 |
+| API 일관성 부족 | 기존 패턴 미참조 | 기존 Controller 참조, URL 컨벤션 확인 |
+| 에러 코드 중복 | 전역 에러 코드 미확인 | 공통 에러 코드 확인, DomainError 상속 |
+| Port 설계 오류 | 헥사고날 이해 부족 | modules/core/ 참조, UseCase 패턴 확인 |
+| Response 형식 불일치 | RFC 7807 미적용 | ProblemDetail 형식 사용, data 래핑 |
+| 페이지네이션 오류 | Offset 방식 사용 | Cursor 기반 페이지네이션으로 변경 |
+| DDL과 Domain 불일치 | 매핑 검토 누락 | DDL.md와 Entity 필드 대조 확인 |
+| HTTP 상태 코드 오류 | RESTful 규칙 미준수 | 201 Created, 204 No Content 등 적절히 사용 |
 
 ## 관련 Skills
 

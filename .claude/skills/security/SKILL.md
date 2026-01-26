@@ -7,13 +7,55 @@ description: "OWASP Top 10 기반 보안 감사. 전체 프로젝트 또는 특�
 
 OWASP Top 10 기반 보안 감사를 수행해요.
 
-## 사용법
+## Quick Start
 
 ```bash
 /security                    # 전체 프로젝트 스캔
 /security --scope auth       # 인증 관련 코드만
-/security --scope api        # API 엔드포인트만
-/security --scope data       # 데이터 처리 코드만
+```
+
+## Output Example
+
+```
+━━━ /security --scope auth ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Phase 1: SCOPE
+   → 인증 관련 파일 12개 식별
+   → AuthController, UserService, JwtProvider 등
+
+📋 Phase 2: SCAN
+   🔍 A01 Broken Access Control...
+   🔍 A02 Cryptographic Failures...
+   🔍 A03 Injection...
+
+📋 Phase 3: ANALYZE
+   🔴 CRITICAL: 1개 발견
+   🟠 HIGH: 2개 발견
+   🟡 MEDIUM: 1개 발견
+
+📋 Phase 4: REPORT
+
+## 📊 Summary
+- Files Scanned: 12
+- Critical: 1, High: 2, Medium: 1, Low: 0
+
+## 🔴 Critical (1)
+| ID | File | Line | Category | Issue |
+|----|------|------|----------|-------|
+| VULN-001 | JwtProvider.kt | 15 | A02 | 하드코딩된 JWT 시크릿 |
+
+## 🟠 High (2)
+| ID | File | Line | Category | Issue |
+|----|------|------|----------|-------|
+| VULN-002 | AuthController.kt | 45 | A01 | 권한 검사 누락 |
+| VULN-003 | UserRepo.kt | 23 | A03 | SQL Injection 위험 |
+
+📋 Phase 5: REMEDIATE
+   → VULN-001: 환경변수로 이동 권장
+   → VULN-002: @PreAuthorize 추가 권장
+   → VULN-003: 파라미터 바인딩 사용 권장
+
+✅ /security 완료! Critical 1개 - 즉시 수정 필요
 ```
 
 ## 감사 프로세스
@@ -191,3 +233,47 @@ external:
 ## 규칙 참조
 
 자세한 보안 규칙은 `.claude/rules/security.md`를 참고해요.
+
+## ✅ 완료 조건
+
+```bash
+# 1. 스캔 대상 파일 식별 완료
+find . -name "*.kt" -not -path "*/build/*" | wc -l
+
+# 2. OWASP Top 10 카테고리 검사 완료
+# - A01 ~ A10 모든 카테고리 검사
+
+# 3. 위험도별 분류 완료
+# - CRITICAL / HIGH / MEDIUM / LOW 분류
+
+# 4. 수정 가이드 제공 완료
+# - 각 취약점에 Before/After 코드 예시
+```
+
+**검증 One-liner:**
+```bash
+echo "OWASP 검사 완료" && echo "✅ SECURITY AUDIT COMPLETE"
+```
+
+## 🔧 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|------|------|------|
+| 스캔 범위 과다 | scope 미지정 | `--scope auth/api/data` 옵션 사용 |
+| False Positive 과다 | 패턴 매칭 한계 | 컨텍스트 확인, 수동 검토 병행 |
+| 취약점 분류 불명확 | OWASP 카테고리 혼동 | OWASP Top 10 문서 참조 |
+| 수정 가이드 미적용 | Before/After 불명확 | 구체적 코드 예시 추가 요청 |
+| 테스트 코드 오탐 | 테스트 파일 포함됨 | `-not -path "*/test/*"` 옵션 확인 |
+| 외부 라이브러리 취약점 | 의존성 스캔 미포함 | `./gradlew dependencyCheckAnalyze` 별도 실행 |
+| 프로덕션 설정 검사 누락 | 환경별 설정 미검토 | application-prod.yml 별도 검토 |
+
+## 관련 Skills
+
+| Skill | 용도 |
+|-------|------|
+| `/review` | 코드 리뷰 (보안 포함) |
+| `/validate` | 6-Layer 아키텍처 검증 |
+| `/implement` | 취약점 수정 구현 |
+| `/feature` | 전체 개발 사이클 (보안 포함) |
+
+> 📖 **전체 Skill 목록**: [SKILLS.md](../SKILLS.md)

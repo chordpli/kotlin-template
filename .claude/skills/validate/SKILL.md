@@ -12,10 +12,53 @@ description: "6-layer validation for code quality, architecture compliance, and 
 ## Quick Start
 
 ```bash
-# 1. 모든 검증 한번에 실행
+/validate --domain user
+```
+
+## Output Example
+
+```
+━━━ /validate --domain user ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 6-Layer Validation 시작
+
+🔍 Layer 1: Build
+   → ./gradlew :modules:domains:user:compileKotlin
+   ✅ BUILD SUCCESSFUL, Warning 0개
+
+🔍 Layer 2: Architecture
+   → ./gradlew :apps:service:test --tests "*ArchitectureTest*"
+   ✅ Domain 순수성 유지
+
+🔍 Layer 3: Module Pattern
+   → @ManyToOne 검사: ✅ 미사용
+   → ResponseEntity 검사: ✅ 미사용
+   → UUID 검사: ✅ TSID 사용
+
+🔍 Layer 4: Code Quality
+   → ./gradlew :modules:domains:user:ktlintCheck
+   ✅ ktlint 통과
+
+🔍 Layer 5: Test Coverage
+   → ./gradlew :modules:domains:user:test
+   ✅ 15 tests passed
+   → Coverage: 87%
+
+🔍 Layer 6: PR Readiness
+   → ./gradlew build
+   ✅ 전체 빌드 성공
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ ALL 6 LAYERS PASSED! Ready for PR.
+```
+
+## 레퍼런스
+
+```bash
+# 모든 검증 한번에 실행
 ./gradlew check
 
-# 2. 또는 레이어별 순차 검증
+# 또는 레이어별 순차 검증
 ./gradlew :modules:domains:{domain}:compileKotlin --warning-mode all
 ./gradlew :modules:domains:{domain}:ktlintCheck
 ./gradlew :apps:service:test --tests "*ArchitectureTest*"
@@ -235,10 +278,13 @@ echo "✅ All 6 layers passed! Ready for PR."
 
 | 문제 | 원인 | 해결 |
 |------|------|------|
-| Architecture Test 실패 | 도메인에 Spring 의존성 | 도메인 레이어 정리 |
-| ktlint 실패 | 코드 스타일 위반 | `ktlintFormat` 실행 |
-| 커버리지 부족 | 테스트 부족 | 핵심 로직 테스트 추가 |
-| 빌드 실패 | 모듈 간 의존성 오류 | 의존성 그래프 확인 |
+| Architecture Test 실패 | 도메인에 Spring 의존성 | 도메인 레이어에서 Spring 어노테이션 제거 |
+| ktlint 실패 | 코드 스타일 위반 | `ktlintFormat` 실행 후 재검증 |
+| 커버리지 부족 | 테스트 부족 | 핵심 비즈니스 로직 + 에러 케이스 테스트 추가 |
+| 빌드 실패 | 모듈 간 의존성 오류 | `./gradlew dependencies` 로 의존성 그래프 확인 |
+| @ManyToOne 검출 | JPA 관계 매핑 사용 | ID reference 패턴으로 변경 |
+| ResponseEntity 검출 | Controller 반환 타입 | DTO 직접 반환으로 변경 |
+| 컴파일 경고 발생 | 미사용 import/변수 | `--warning-mode all`로 확인 후 제거 |
 
 ## 관련 Skills
 

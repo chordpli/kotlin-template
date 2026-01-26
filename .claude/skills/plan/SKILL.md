@@ -9,6 +9,54 @@ description: "Requirements discovery and business policy orchestrator for Kotlin
 
 기획 영역 오케스트레이터. 요구사항 발견(planning)과 비즈니스 정책 수립(policy)을 순차적으로 진행하고, 개발 준비가 되면 `/feature`로 핸드오프합니다.
 
+## Quick Start
+
+```bash
+/plan email-verification --domain user
+
+# 정책 단계 건너뛰기
+/plan email-verification --domain user --skip-policy
+```
+
+## Output Example
+
+```
+━━━ /plan email-verification --domain user ━━━━━━━━━━━━━━━━━━━
+
+📋 Phase 1: PLANNING
+   🔍 Discovery Questions 진행 중...
+
+   [WHO] 이 기능의 주 사용자는 누구인가요?
+   → 회원가입 사용자, 비밀번호 재설정 사용자
+
+   [WHAT] 핵심 기능은 무엇인가요?
+   → 이메일 인증 코드 발송, 코드 검증, 만료 처리
+
+   ✅ PLANNING.md 생성 완료
+   → docs/user/email-verification/PLANNING.md
+   → 요구사항 3개 식별 (R-001 ~ R-003)
+
+📋 Phase 2: POLICY
+   🔍 Business Rules 정의 중...
+
+   ✅ POLICY.md 생성 완료
+   → docs/user/email-verification/POLICY.md
+   → 정책 4개 정의 (POL-001 ~ POL-004)
+
+📋 Phase 3: HANDOFF
+   📋 기획이 완료되었습니다.
+
+   생성된 문서:
+   - docs/user/email-verification/PLANNING.md
+   - docs/user/email-verification/POLICY.md
+
+   개발을 시작하시겠습니까?
+   → [Yes] /feature 자동 연결
+   → [No] 기획 문서만 전달
+
+✅ /plan 완료! 선택에 따라 /feature로 핸드오프됩니다.
+```
+
 ## Workflow
 
 ```
@@ -301,11 +349,46 @@ Policy Phase에서 고려:
   - 트랜잭션 범위는?
 ```
 
-## Related Skills
+## ✅ 완료 조건
 
-| Skill | Relationship |
-|-------|-------------|
-| planning | Phase 1 세부 실행 |
-| policy | Phase 2 세부 실행 |
-| feature | Handoff 대상 오케스트레이터 |
-| design | /feature의 첫 단계 |
+```bash
+# 1. PLANNING.md 생성 확인
+test -f docs/{domain}/{feature}/PLANNING.md && echo "✅ PLANNING.md exists"
+
+# 2. 요구사항 ID 부여 확인
+grep -c "R-[0-9]\{3\}" docs/{domain}/{feature}/PLANNING.md
+
+# 3. POLICY.md 생성 확인 (선택)
+test -f docs/{domain}/{feature}/POLICY.md && echo "✅ POLICY.md exists"
+
+# 4. 정책 ID 부여 확인 (선택)
+grep -c "POL-[0-9]\{3\}" docs/{domain}/{feature}/POLICY.md
+```
+
+**검증 One-liner:**
+```bash
+ls docs/{domain}/{feature}/PLANNING.md && grep -q "R-001" docs/{domain}/{feature}/PLANNING.md && echo "✅ PLAN COMPLETE"
+```
+
+## 🔧 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|------|------|------|
+| 요구사항이 너무 모호함 | Discovery Questions 부족 | WHO/WHAT/WHY/HOW/EDGE 프레임워크 재적용 |
+| 범위가 계속 확장됨 | Scope 정의 미흡 | In/Out of Scope 명확히 구분, 별도 기능으로 분리 |
+| 정책 간 충돌 | 우선순위 미설정 | P1/P2/P3 우선순위 재검토, Policy Matrix 업데이트 |
+| Edge Case 누락 | 시나리오 분석 부족 | `/policy`로 상세 분석, Error Handling Policy 보완 |
+| Handoff 후 요구사항 변경 | 기획 승인 프로세스 미흡 | PLANNING.md Status를 Approved로 변경 후 진행 |
+| 기술적 제약사항 미파악 | Architecture Alignment 누락 | 개발팀과 사전 협의, Constraints 섹션 보완 |
+| 이해관계자 누락 | Stakeholder 분석 부족 | Stakeholders 테이블 재검토, RACI Matrix 작성 |
+
+## 관련 Skills
+
+| Skill | 용도 |
+|-------|------|
+| `/planning` | Phase 1 세부 실행 (요구사항 발견) |
+| `/policy` | Phase 2 세부 실행 (비즈니스 규칙) |
+| `/feature` | Handoff 대상 오케스트레이터 |
+| `/design` | /feature의 첫 단계 (설계) |
+
+> 📖 **전체 Skill 목록**: [SKILLS.md](../SKILLS.md)

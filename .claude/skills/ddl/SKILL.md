@@ -277,9 +277,13 @@ CREATE INDEX idx_verification_codes_code_expires
 
 | 문제 | 원인 | 해결 |
 |------|------|------|
-| Flyway 버전 충돌 | 이미 실행된 버전 | 새 버전 번호 사용 |
-| FK 제약조건 실패 | 참조 테이블 미존재 | 마이그레이션 순서 확인 |
-| TSID 중복 | 동시 생성 | TsidGenerator 사용 확인 |
+| Flyway 버전 충돌 | 이미 실행된 버전 | 새 버전 번호 사용, flyway_schema_history 테이블 확인 |
+| FK 제약조건 실패 | 참조 테이블 미존재 | 마이그레이션 순서 확인, 의존 테이블 먼저 생성 |
+| TSID 중복 | 동시 생성 | TsidGenerator.generate() 사용, 멀티 인스턴스 노드 ID 설정 |
+| 컬럼 타입 불일치 | JPA Entity 매핑 오류 | DDL 타입과 @Column 타입 일치 확인 |
+| 인덱스 성능 저하 | 인덱스 설계 미흡 | 쿼리 패턴 분석 후 인덱스 재설계 |
+| Soft Delete 누락 | deleted_at 컬럼 없음 | 필수 컬럼 추가, @Where 어노테이션 적용 |
+| 테이블명 컨벤션 위반 | 명명 규칙 미준수 | snake_case, 복수형 사용 확인 |
 
 ## 관련 Skills
 

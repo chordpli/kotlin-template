@@ -9,6 +9,50 @@ description: "Define business rules and policies for domain features. Triggers: 
 
 비즈니스 규칙과 운영 정책을 명확히 정의합니다. PLANNING.md의 요구사항을 기반으로 구체적인 비즈니스 로직을 규정합니다.
 
+## Quick Start
+
+```bash
+/policy email-verification --domain user
+
+# PLANNING.md 기반 자동 분석
+/policy email-verification --domain user --from-planning
+```
+
+## Output Example
+
+```
+━━━ /policy email-verification --domain user ━━━━━━━━━━━━━━━━━━━
+
+📋 Policy Discovery
+   🔍 PLANNING.md 분석 중...
+   → R-001: 이메일 인증 요청
+   → R-002: 인증 코드 검증
+   → R-003: 재발송 제한
+
+📋 Business Rules 정의
+   ✅ POL-001: 인증 토큰 유효 시간 (P1)
+      Condition: 이메일 인증 요청 시
+      Value: 24시간 유효, 5분 재발송 간격
+
+   ✅ POL-002: 일일 발송 제한 (P1)
+      Condition: 인증 이메일 발송 시
+      Value: 일일 최대 5회
+
+   ✅ POL-003: VIP 예외 정책 (P2)
+      Condition: VIP 사용자 인증 요청 시
+      Exception: 재발송 간격 1분
+
+   ✅ POL-004: 인증 실패 처리 (P1)
+      Error: TOKEN_EXPIRED, RATE_LIMITED, DAILY_LIMIT_EXCEEDED
+
+📋 Output
+   ✅ POLICY.md 생성 완료
+   → docs/user/email-verification/POLICY.md
+   → 정책 4개, P1: 3개, P2: 1개
+
+✅ /policy 완료!
+```
+
 ## When to Use
 
 ```yaml
@@ -267,11 +311,46 @@ Quality Check:
   - [ ] 테스트 가능한 조건 명시
 ```
 
-## Related Skills
+## ✅ 완료 조건
 
-| Skill | Relationship |
-|-------|-------------|
-| planning | 선행 - 요구사항 제공 |
-| feature | 후행 - 정책 기반 개발 |
-| design | 정책을 아키텍처에 반영 |
-| techspec | 정책을 API에 반영 |
+```bash
+# 1. POLICY.md 생성 확인
+test -f docs/{domain}/{feature}/POLICY.md && echo "✅ POLICY.md exists"
+
+# 2. 정책 ID 부여 확인
+grep -c "POL-[0-9]\{3\}" docs/{domain}/{feature}/POLICY.md
+
+# 3. 우선순위 설정 확인
+grep -E "(P1|P2|P3)" docs/{domain}/{feature}/POLICY.md
+
+# 4. PLANNING.md 매핑 확인
+grep -c "R-[0-9]\{3\}" docs/{domain}/{feature}/POLICY.md
+```
+
+**검증 One-liner:**
+```bash
+test -f docs/{domain}/{feature}/POLICY.md && grep -q "POL-001" docs/{domain}/{feature}/POLICY.md && echo "✅ POLICY COMPLETE"
+```
+
+## 🔧 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|------|------|------|
+| 정책이 너무 추상적 | CAVEV 모델 미적용 | Condition/Action/Value/Exception/Validation 구체화 |
+| 정책 간 충돌 | 우선순위 미설정 | P1/P2/P3 재검토, Policy Matrix로 충돌 식별 |
+| PLANNING.md 매핑 누락 | 요구사항 분석 부족 | Related Planning 컬럼 추가, R-00X와 POL-00X 매핑 |
+| 예외 케이스 처리 미흡 | Exception 분석 부족 | Edge Case 시나리오 워크숍, Error Policy 보완 |
+| 검증 불가능한 정책 | Validation 조건 모호 | 테스트 가능한 조건으로 재작성, 구체적 수치 명시 |
+| 기술적 구현 불가 | 아키텍처 검토 누락 | `/design`과 연계, 기술 제약 사항 반영 |
+| 정책 변경 이력 유실 | Change Log 미관리 | Version/Date/Changes/Author 기록 필수 |
+
+## 관련 Skills
+
+| Skill | 용도 |
+|-------|------|
+| `/planning` | 선행 - 요구사항 제공 |
+| `/feature` | 후행 - 정책 기반 개발 |
+| `/design` | 정책을 아키텍처에 반영 |
+| `/techspec` | 정책을 API에 반영 |
+
+> 📖 **전체 Skill 목록**: [SKILLS.md](../SKILLS.md)

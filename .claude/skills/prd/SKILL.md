@@ -245,6 +245,10 @@ Scenario: 만료된 코드
 | 검증 실패: "US-" 없음 | User Story 형식 불일치 | `### US-1:` 형식 준수 |
 | 검증 실패: Scope 없음 | 섹션 누락 | `## Scope` + `### In-Scope` 추가 |
 | Gherkin 형식 오류 | Given/When/Then 누락 | 각 키워드로 시작하는 줄 작성 |
+| User Story가 너무 추상적 | "I want" 구체화 부족 | 측정 가능한 행동으로 재작성 |
+| Edge Case 누락 | 시나리오 분석 부족 | 실패 케이스, 경계값 추가 |
+| Acceptance Criteria 불명확 | 검증 불가능한 조건 | Then 절에 구체적 결과 명시 |
+| 우선순위 혼란 | P0/P1/P2 기준 불명확 | MVP 필수=P0, 중요=P1, 권장=P2 |
 
 ## 관련 Skills
 

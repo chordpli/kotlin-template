@@ -7,12 +7,53 @@ description: "Git diff 기반 코드 리뷰. staged 변경사항 또는 브랜�
 
 Git diff 기반 코드 리뷰를 수행해요.
 
-## 사용법
+## Quick Start
 
 ```bash
 /review              # staged 변경사항 리뷰
 /review --branch     # 현재 브랜치 전체 리뷰 (main 대비)
-/review --file path  # 특정 파일만 리뷰
+```
+
+## Output Example
+
+```
+━━━ /review --branch ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Phase 1: COLLECT
+   → 변경 파일 5개 수집
+   → +120 lines, -45 lines
+
+📋 Phase 2: ANALYZE
+   🔍 Security 검사 중...
+   🔍 Architecture 검사 중...
+   🔍 Quality 검사 중...
+   🔍 Performance 검사 중...
+
+📋 Phase 3: REPORT
+
+## 📊 Summary
+- Files Changed: 5
+- Lines Added: +120, Removed: -45
+
+## 🚨 Critical (1)
+| File | Line | Rule | Issue |
+|------|------|------|-------|
+| UserService.kt | 45 | SEC-001 | 하드코딩된 API 키 |
+
+## ⚠️ Warnings (2)
+| File | Line | Rule | Issue |
+|------|------|------|-------|
+| UserRepo.kt | 23 | SEC-003 | deletedAt 조건 누락 |
+| OrderService.kt | 67 | ARCH-007 | throw 대신 Result 사용 권장 |
+
+## ✅ Positive
+- Result 타입 일관되게 사용
+- 테스트 커버리지 추가됨
+
+📋 Phase 4: VERDICT
+   ❌ BLOCK - Critical 이슈 1개 발견
+
+✅ /review 완료!
 ```
 
 ## 리뷰 프로세스
@@ -131,3 +172,44 @@ git diff main...HEAD
 - `.claude/rules/security.md`
 - `.claude/rules/codestyle.md`
 - `.claude/rules/testing.md`
+
+## ✅ 완료 조건
+
+```bash
+# 1. git diff 수집 성공
+git diff --cached --name-only | wc -l  # staged 파일 수 확인
+
+# 2. 4가지 관점 분석 완료
+# - Security, Architecture, Quality, Performance 모두 검사
+
+# 3. VERDICT 판정 완료
+# - APPROVE / REQUEST CHANGES / BLOCK 중 하나
+```
+
+**검증 One-liner:**
+```bash
+git diff --cached --name-only | head -1 && echo "✅ Review target exists"
+```
+
+## 🔧 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|------|------|------|
+| staged 변경사항 없음 | git add 미실행 | `git add <files>` 후 재실행 |
+| 브랜치 비교 실패 | main 브랜치 미존재 | `git fetch origin main` 또는 기준 브랜치 확인 |
+| 대용량 diff 타임아웃 | 변경 파일 과다 | `--file` 옵션으로 파일별 리뷰 |
+| 규칙 파일 미발견 | rules/ 디렉토리 누락 | `.claude/rules/` 경로 확인 |
+| False Positive 과다 | 규칙 과잉 적용 | 컨텍스트 확인, 예외 케이스 문서화 |
+| Critical 판정 이의 | 규칙 해석 차이 | `.claude/rules/` 원본 확인, 팀 논의 |
+| 테스트 파일 검사 오류 | 테스트 규칙 다름 | `--skip-test` 옵션 또는 테스트 규칙 분리 |
+
+## 관련 Skills
+
+| Skill | 용도 |
+|-------|------|
+| `/security` | 보안 심층 분석 (OWASP Top 10) |
+| `/validate` | 6-Layer 아키텍처 검증 |
+| `/implement` | 리뷰 지적사항 수정 |
+| `/feature` | 전체 개발 사이클 |
+
+> 📖 **전체 Skill 목록**: [SKILLS.md](../SKILLS.md)
