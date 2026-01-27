@@ -9,6 +9,8 @@ description: "Defines API specifications and technical contracts. Use when desig
 
 > 💡 **PRD와 다름**: PRD는 "무엇을", TechSpec은 "어떻게"
 
+**Core principle:** Contract before code.
+
 ## 📌 작성자 / 독자
 
 | 구분 | 내용 |
@@ -227,6 +229,20 @@ echo "✅ Port interfaces defined"
 ```bash
 test -f docs/{domain}/{feature}/TECH_SPEC.md && grep -q "POST\|GET\|PUT" docs/{domain}/{feature}/TECH_SPEC.md && echo "✅ READY FOR /todolist"
 ```
+
+## 📋 Handoff Sign-off
+
+다음 skill로 진행하기 전 체크:
+
+- [ ] `TECH_SPEC.md` 생성 완료
+- [ ] API Endpoints 섹션 (URL, Method, Request/Response)
+- [ ] 각 엔드포인트에 Error 테이블 포함
+- [ ] Domain Model 코드 스니펫 작성
+- [ ] Port Interfaces (Input/Output) 정의
+- [ ] Error sealed interface 정의
+- [ ] DDL.md와 Entity 필드 일치 확인
+- [ ] RFC 7807 에러 형식 준수
+- [ ] **Review**: 프론트엔드 개발자 API 이해 가능 여부
 
 ## 📤 다음 Skill로 전달
 

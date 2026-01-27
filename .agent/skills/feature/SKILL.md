@@ -7,6 +7,8 @@ description: "Development orchestrator for Kotlin/Spring Boot hexagonal projects
 
 개발 영역 오케스트레이터. 설계부터 PR 생성까지 전체 개발 사이클을 순차 진행.
 
+**Core principle:** Orchestrate, don't improvise.
+
 ## Quick Start
 
 ```bash

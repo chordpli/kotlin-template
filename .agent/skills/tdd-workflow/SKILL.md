@@ -1,6 +1,6 @@
 ---
 name: tdd-workflow
-description: "Test-Driven Development workflow guide. Red-Green-Refactor cycle. Triggers: TDD, 테스트 먼저, Red Green Refactor, 테스트 주도 개발"
+description: "Use when implementing features with Test-Driven Development. Red-Green-Refactor cycle workflow guide. Triggers: TDD, 테스트 먼저, Red Green Refactor, 테스트 주도 개발"
 ---
 
 # TDD Workflow Skill
@@ -9,31 +9,31 @@ description: "Test-Driven Development workflow guide. Red-Green-Refactor cycle. 
 
 > 📖 **참조 문서** - TDD 사이클 및 테스트 패턴 가이드
 
-## TDD Cycle: Red → Green → Refactor
+**Core principle:** Red before green, always.
+
+## The Iron Law
 
 ```
-    ┌─────────────────┐
-    │      RED        │ ← 1. 실패하는 테스트 작성
-    │  Write failing  │
-    │      test       │
-    └────────┬────────┘
-             │
-             ▼
-    ┌─────────────────┐
-    │     GREEN       │ ← 2. 최소한의 코드로 통과
-    │  Make it pass   │
-    │   (minimal)     │
-    └────────┬────────┘
-             │
-             ▼
-    ┌─────────────────┐
-    │   REFACTOR      │ ← 3. 코드 개선 (테스트 유지)
-    │ Clean the code  │
-    │  (tests pass)   │
-    └────────┬────────┘
-             │
-             └──────────► 반복
+NO IMPLEMENTATION CODE WITHOUT FAILING TEST FIRST
 ```
+
+테스트 없이 프로덕션 코드를 작성하면 **즉시 중단**하고 테스트부터 작성하세요.
+
+**No exceptions:**
+- "간단한 수정이라서" → 테스트 먼저
+- "시간이 없어서" → 테스트 먼저
+- "나중에 테스트 추가할게" → 테스트 먼저
+- "리팩토링만 할 건데" → 기존 테스트 확인 먼저
+
+## TDD Cycle: Red → Green → Refactor
+
+| Phase | Action | Description | 다음 단계 |
+|-------|--------|-------------|----------|
+| 🔴 **RED** | Write failing test | 실패하는 테스트 작성 | → GREEN |
+| 🟢 **GREEN** | Make it pass (minimal) | 최소한의 코드로 통과 | → REFACTOR |
+| 🔵 **REFACTOR** | Clean the code (tests pass) | 코드 개선 (테스트 유지) | → RED (반복) |
+
+> **핵심**: RED → GREEN → REFACTOR 사이클을 반복하며 점진적으로 기능 구현
 
 ## Phase 1: RED - 실패하는 테스트 작성
 

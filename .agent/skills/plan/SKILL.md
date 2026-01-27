@@ -1,13 +1,13 @@
 ---
 name: plan
-description: "Requirements discovery and business policy orchestrator for Kotlin/Spring Boot hexagonal projects. Triggers: 기획, 요구사항 발견, 비즈니스 정책, plan"
+description: "Use when starting a new feature that needs requirements discovery and business policy definition. Orchestrates planning and policy phases for Kotlin/Spring Boot hexagonal projects. Triggers: 기획, 요구사항 발견, 비즈니스 정책, plan"
 ---
 
 # /plan Orchestrator Skill
 
-## Purpose
-
 기획 영역 오케스트레이터. 요구사항 발견(planning)과 비즈니스 정책 수립(policy)을 순차적으로 진행하고, 개발 준비가 되면 `/feature`로 핸드오프합니다.
+
+**Core principle:** Discover before design.
 
 ## Quick Start
 
@@ -59,34 +59,13 @@ description: "Requirements discovery and business policy orchestrator for Kotlin
 
 ## Workflow
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        /plan                                 │
-│                                                             │
-│  Phase 1: PLANNING (필수)                                   │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ • 요구사항 발견 (Discovery Questions)                 │  │
-│  │ • 범위 정의 (Scope Definition)                        │  │
-│  │ • 이해관계자 식별                                     │  │
-│  │ → PLANNING.md 생성                                    │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                           ↓                                 │
-│  Phase 2: POLICY (선택)                                     │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ • 비즈니스 규칙 정의                                  │  │
-│  │ • 정책 우선순위 설정                                  │  │
-│  │ • Edge Case 처리 방안                                 │  │
-│  │ → POLICY.md 생성                                      │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                           ↓                                 │
-│  Phase 3: HANDOFF                                           │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ "개발을 시작하시겠습니까?"                            │  │
-│  │ → Yes: /feature 자동 연결                             │  │
-│  │ → No: 기획 문서만 전달                                │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
-```
+| Phase | 필수 | 활동 | Output |
+|-------|------|------|--------|
+| **1. PLANNING** | ✅ | 요구사항 발견 (Discovery Questions), 범위 정의, 이해관계자 식별 | `PLANNING.md` |
+| **2. POLICY** | ⬜ | 비즈니스 규칙 정의, 정책 우선순위 설정, Edge Case 처리 방안 | `POLICY.md` |
+| **3. HANDOFF** | ✅ | "개발을 시작하시겠습니까?" → Yes: `/feature` 연결 / No: 문서만 전달 | Next Skill |
+
+> **Flow**: PLANNING → POLICY (선택) → HANDOFF → `/feature`
 
 ## Usage
 

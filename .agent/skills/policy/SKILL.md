@@ -1,13 +1,17 @@
 ---
 name: policy
-description: "Define business rules and policies for domain features. Triggers: 비즈니스 규칙, 정책 정의, policy, 운영 정책"
+description: "Use when defining business rules and policies for domain features. Creates POLICY.md with CAVEV model (Condition, Action, Value, Exception, Validation). Triggers: 비즈니스 규칙, 정책 정의, policy, 운영 정책"
 ---
 
 # Policy Skill
 
+비즈니스 규칙과 운영 정책을 명확히 정의합니다.
+
+**Core principle:** Rules before implementation.
+
 ## Purpose
 
-비즈니스 규칙과 운영 정책을 명확히 정의합니다. PLANNING.md의 요구사항을 기반으로 구체적인 비즈니스 로직을 규정합니다.
+PLANNING.md의 요구사항을 기반으로 구체적인 비즈니스 로직을 규정합니다.
 
 ## Quick Start
 
@@ -70,20 +74,13 @@ Skip Policy Skill:
 
 ## Workflow
 
-```
-PLANNING.md (요구사항)
-        ↓
-┌──────────────────────────────┐
-│      Policy Discovery        │
-│                              │
-│  1. 비즈니스 규칙 식별       │
-│  2. 조건/행동 정의           │
-│  3. 우선순위 설정            │
-│  4. Edge Case 처리           │
-└──────────────────────────────┘
-        ↓
-    POLICY.md
-```
+| Step | Input | Activity | Output |
+|------|-------|----------|--------|
+| 1 | `PLANNING.md` | 요구사항 분석 | 비즈니스 규칙 후보 |
+| 2 | 비즈니스 규칙 | Policy Discovery: 규칙 식별, 조건/행동 정의, 우선순위 설정, Edge Case 처리 | 정책 정의 |
+| 3 | 정책 정의 | 문서화 | `POLICY.md` |
+
+> **Flow**: `PLANNING.md` → Policy Discovery → `POLICY.md`
 
 ## Business Rule Framework
 

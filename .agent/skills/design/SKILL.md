@@ -9,6 +9,8 @@ description: "Architectural exploration and design decisions. Use when requireme
 
 > 💡 **핵심**: 여러 방안을 비교하고 근거 있는 선택
 
+**Core principle:** Options before decisions.
+
 ## 📌 작성자 / 독자
 
 | 구분 | 내용 |
@@ -184,6 +186,18 @@ echo "✅ Required sections exist"
 ```bash
 test -f docs/{domain}/{feature}/DESIGN_NOTES.md && grep -q "Option" docs/{domain}/{feature}/DESIGN_NOTES.md && echo "✅ READY FOR /prd"
 ```
+
+## 📋 Handoff Sign-off
+
+다음 skill로 진행하기 전 체크:
+
+- [ ] `DESIGN_NOTES.md` 생성 완료
+- [ ] 최소 2개 설계 옵션 비교 (장단점 포함)
+- [ ] 결정 테이블 (선택 + 근거) 작성
+- [ ] 헥사고날 매핑 테이블 작성
+- [ ] 도메인 순수성 체크포인트 확인
+- [ ] 참조 구현 (modules/domains/user/) 패턴 준수
+- [ ] **Review**: 아키텍트/시니어 설계 검토
 
 ## 📤 다음 Skill로 전달
 

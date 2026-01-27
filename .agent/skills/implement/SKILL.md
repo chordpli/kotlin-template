@@ -1,6 +1,6 @@
 ---
 name: implement
-description: "Implements code following TodoList and Hexagonal Architecture patterns. Use when ready to write actual code after planning phase. Triggers: 구현 시작, 코드 작성, implement, PR 구현, coding, 개발 시작"
+description: "Use when ready to write actual code after planning phase. Implements code following TodoList and Hexagonal Architecture patterns. Triggers: 구현 시작, 코드 작성, implement, PR 구현, coding, 개발 시작"
 ---
 
 # Implement Skill (코드 구현)
@@ -10,10 +10,42 @@ TodoList 기반으로 Hexagonal Architecture 패턴에 따라 코드를 구현.
 > 🚨 **TDD 필수**: 🔴 RED → 🟢 GREEN → 🔵 REFACTOR → 반복
 > 자세한 가이드: [tdd-workflow](../tdd-workflow/SKILL.md)
 
+**Core principle:** Test first, code second.
+
 ## Quick Start
 
 ```bash
 /implement email-verification --domain user --pr 1
+```
+
+## Output Example
+
+```
+━━━ /implement email-verification --domain user --pr 1 ━━━━━━━━━
+
+📋 PR #1: Domain Model 구현 시작
+
+🔴 RED: 테스트 작성
+   → VerificationCodeTest.kt 생성
+   → 3개 테스트 케이스 작성
+   → ./gradlew test → ❌ FAILED (expected)
+
+🟢 GREEN: 최소 구현
+   → VerificationCode.kt 구현
+   → VerificationCodeId.kt, VerificationType.kt 생성
+   → ./gradlew test → ✅ PASSED
+
+🔵 REFACTOR: 코드 개선
+   → 팩토리 메서드 분리 (create/reconstitute)
+   → ./gradlew test → ✅ PASSED
+
+📋 생성된 파일:
+   - domain/model/VerificationCode.kt
+   - domain/model/VerificationCodeId.kt
+   - domain/vo/VerificationType.kt
+   - domain/error/VerificationError.kt
+
+✅ PR #1 완료! → /validate로 검증 진행
 ```
 
 ## 📥 입력

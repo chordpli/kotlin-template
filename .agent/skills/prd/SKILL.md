@@ -9,6 +9,8 @@ description: "Documents product requirements with user stories and acceptance cr
 
 > 💡 **TechSpec과 다름**: PRD는 "무엇을", TechSpec은 "어떻게"
 
+**Core principle:** User stories drive specs.
+
 ## 📌 작성자 / 독자
 
 | 구분 | 내용 |
@@ -153,6 +155,18 @@ grep -c "US-" docs/{domain}/{feature}/PRD.md | \
 ```bash
 test -f docs/{domain}/{feature}/PRD.md && grep -q "US-" docs/{domain}/{feature}/PRD.md && grep -q "Scope" docs/{domain}/{feature}/PRD.md && echo "✅ READY FOR /ddl"
 ```
+
+## 📋 Handoff Sign-off
+
+다음 skill로 진행하기 전 체크:
+
+- [ ] `PRD.md` 생성 완료
+- [ ] 최소 1개 User Story (US-N) 포함
+- [ ] 각 US에 Acceptance Criteria (Given/When/Then) 포함
+- [ ] Scope 섹션 (In-Scope / Out-of-Scope) 작성
+- [ ] Edge Cases 테이블 작성
+- [ ] DESIGN_NOTES.md 참조 링크 확인
+- [ ] **Review**: 타직무 (프론트엔드/QA) 이해 가능 여부
 
 ## 📤 다음 Skill로 전달
 

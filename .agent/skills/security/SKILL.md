@@ -1,11 +1,13 @@
 ---
 name: security
-description: "OWASP Top 10 기반 보안 감사. 전체 프로젝트 또는 특정 영역 스캔. 취약점 분류 및 수정 가이드 제공. 트리거: /security, 보안 검토, 보안 감사, 취약점 분석"
+description: "Use when auditing code for security vulnerabilities. OWASP Top 10 based security scan with vulnerability classification and fix guidance. Triggers: /security, 보안 검토, 보안 감사, 취약점 분석"
 ---
 
 # Security Audit Skill
 
 OWASP Top 10 기반 보안 감사를 수행해요.
+
+**Core principle:** Defense in depth.
 
 ## Quick Start
 

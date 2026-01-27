@@ -9,6 +9,8 @@ description: "6-layer validation for code quality, architecture compliance, and 
 
 > 🎯 **목표**: PR 머지 전 6개 레이어 모두 통과
 
+**Core principle:** Evidence before claims.
+
 ## Quick Start
 
 ```bash

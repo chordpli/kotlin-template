@@ -9,6 +9,8 @@ description: "Designs database schema with Flyway migrations. Use when data mode
 
 > ⚠️ **Ground Rule**: 이 프로젝트는 Flyway 마이그레이션 사용
 
+**Core principle:** Schema drives domain.
+
 ## 📌 작성자 / 독자
 
 | 구분 | 내용 |
@@ -205,6 +207,19 @@ echo "✅ Migration file created"
 ```bash
 test -f docs/{domain}/{feature}/DDL.md && grep -q "CREATE TABLE" docs/{domain}/{feature}/DDL.md && echo "✅ READY FOR /techspec"
 ```
+
+## 📋 Handoff Sign-off
+
+다음 skill로 진행하기 전 체크:
+
+- [ ] `DDL.md` 생성 완료
+- [ ] Entity-테이블 매핑 테이블 포함
+- [ ] 테이블 설계 (컬럼, 타입, 제약조건) 완료
+- [ ] 필수 컬럼 포함 (id, created_at, updated_at)
+- [ ] Flyway 마이그레이션 SQL 작성
+- [ ] 인덱스 설계 (조회 패턴 기반)
+- [ ] JPA Entity 매핑 코드 포함
+- [ ] **Review**: FK 관계 및 데이터 무결성 확인
 
 ## 📤 다음 Skill로 전달
 

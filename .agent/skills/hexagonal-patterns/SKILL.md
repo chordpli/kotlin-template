@@ -13,42 +13,18 @@ description: "Hexagonal Architecture (Ports and Adapters) patterns. Reference gu
 
 ### 레이어 구조
 
-```
-┌───────────────────────────────────────────────────────────────┐
-│                    ADAPTER (Input)                            │
-│    Controller, CLI, Message Consumer, Scheduler               │
-└────────────────────────────┬──────────────────────────────────┘
-                             │ calls
-                             ▼
-┌───────────────────────────────────────────────────────────────┐
-│                    PORT (Input)                               │
-│    UseCase Interface, Command, Query                          │
-└────────────────────────────┬──────────────────────────────────┘
-                             │ implemented by
-                             ▼
-┌───────────────────────────────────────────────────────────────┐
-│                APPLICATION SERVICE                            │
-│    @Service, UseCase Implementation, Transaction              │
-└────────────────────────────┬──────────────────────────────────┘
-                             │ uses
-                             ▼
-┌───────────────────────────────────────────────────────────────┐
-│                    DOMAIN                                     │
-│    Entity, Value Object, Domain Event, Domain Service         │
-└────────────────────────────┬──────────────────────────────────┘
-                             │ accessed through
-                             ▼
-┌───────────────────────────────────────────────────────────────┐
-│                    PORT (Output)                              │
-│    Repository Interface, EventPublisher Interface             │
-└────────────────────────────┬──────────────────────────────────┘
-                             │ implemented by
-                             ▼
-┌───────────────────────────────────────────────────────────────┐
-│                    ADAPTER (Output)                           │
-│    JPA Repository, Kafka Publisher, REST Client               │
-└───────────────────────────────────────────────────────────────┘
-```
+**의존성 흐름 (외부 → 내부 → 외부):**
+
+| # | Layer | 구성요소 | 연결 |
+|---|-------|---------|------|
+| 1 | **Input Adapter** | Controller, CLI, Consumer, Scheduler | → calls |
+| 2 | **Input Port** | UseCase Interface, Command, Query | → implemented by |
+| 3 | **Application Service** | @Service, Transaction, Orchestration | → uses |
+| 4 | **Domain** | Entity, VO, Event, Domain Service | → accessed through |
+| 5 | **Output Port** | Repository Interface, EventPublisher | → implemented by |
+| 6 | **Output Adapter** | JPA Repository, Kafka Publisher, REST Client | (end) |
+
+**핵심 규칙**: Domain(4)은 어떤 외부 레이어에도 의존하지 않음 (순수 Kotlin)
 
 ## Input Port Pattern
 

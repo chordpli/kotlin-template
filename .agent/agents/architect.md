@@ -12,23 +12,15 @@
 
 ### 1. 의존성 방향 (Dependency Direction)
 
+**레이어 구조:**
 ```
-            ┌─────────────────────────────────────────────────────┐
-            │                  DOMAIN CORE                        │
-            │  ┌─────────────────────────────────────────────┐    │
-            │  │         Business Logic (Pure Kotlin)        │    │
-            │  │    User, Email, UserStatus, UserEvent       │    │
-            │  └─────────────────────────────────────────────┘    │
-            │                      │                              │
-            │       ┌──────────────┼──────────────┐              │
-            │       ▼              ▼              ▼              │
-            │   InputPort     UseCase       OutputPort           │
-            │   (Command)    (Service)     (Repository)          │
-            └───────┬──────────────────────────────┬─────────────┘
-                    │                              │
-               InputAdapter                  OutputAdapter
-              (Controller)                 (JpaRepository)
+InputAdapter → InputPort → Service → Domain ← OutputPort ← OutputAdapter
+(Controller)   (Command)   (@Service)  (순수)   (Repository)  (JPA)
 ```
+
+**Domain Core 구성:**
+- Business Logic: User, Email, UserStatus, UserEvent (순수 Kotlin)
+- Ports: InputPort(Command), UseCase(Service), OutputPort(Repository)
 
 **규칙**:
 - Domain → 어떤 것에도 의존 금지

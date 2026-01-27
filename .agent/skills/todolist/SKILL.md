@@ -9,6 +9,8 @@ description: "Breaks down implementation into PR-sized tasks. Use when ready to 
 
 > 💡 **핵심**: 작고 독립적인 PR로 분해 → 리뷰 용이 → 빠른 머지
 
+**Core principle:** Small PRs, fast merges.
+
 ## 📌 작성자 / 독자
 
 | 구분 | 내용 |

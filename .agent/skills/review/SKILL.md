@@ -1,11 +1,13 @@
 ---
 name: review
-description: "Git diff 기반 코드 리뷰. staged 변경사항 또는 브랜치 전체 리뷰. 보안, 아키텍처, 품질, 성능 관점에서 분석. 트리거: /review, 코드 리뷰, PR 리뷰, 변경사항 검토"
+description: "Use when reviewing code changes before commit or PR. Git diff-based analysis covering security, architecture, quality, and performance aspects. Triggers: /review, 코드 리뷰, PR 리뷰, 변경사항 검토"
 ---
 
 # Code Review Skill
 
 Git diff 기반 코드 리뷰를 수행해요.
+
+**Core principle:** Catch issues before commit.
 
 ## Quick Start
 

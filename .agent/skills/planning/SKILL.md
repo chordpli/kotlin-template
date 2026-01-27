@@ -9,6 +9,8 @@ description: "Collaborative requirements discovery for vague ideas. Use BEFORE /
 
 > ⚠️ **PRD와 다름**: Planning은 "발견", PRD는 "문서화"
 
+**Core principle:** Questions before answers.
+
 ## 📌 작성자 / 독자
 
 | 구분 | 내용 |
@@ -129,6 +131,18 @@ echo "✅ No open items" || echo "⚠️ Open items remain"
 ```bash
 test -f docs/{domain}/{feature}/PLANNING.md && grep -q "R-00" docs/{domain}/{feature}/PLANNING.md && echo "✅ READY FOR /design"
 ```
+
+## 📋 Handoff Sign-off
+
+다음 skill로 진행하기 전 체크:
+
+- [ ] `PLANNING.md` 생성 완료
+- [ ] 요구사항 ID (R-00X) 부여 완료
+- [ ] 우선순위 (P0/P1/P2) 설정
+- [ ] Scope (In-Scope / Out-of-Scope) 명확히 구분
+- [ ] 미결 사항 모두 해결 또는 명시적 보류
+- [ ] Discovery Questions (WHO/WHAT/WHY/HOW/EDGE) 답변 확보
+- [ ] **Review**: 이해관계자 합의 확인
 
 ## 📤 다음 Skill로 전달
 
