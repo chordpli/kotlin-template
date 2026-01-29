@@ -5,11 +5,9 @@ import com.template.user.domain.vo.UserStatus
 import java.time.Instant
 
 /**
- * 사용자 응답 DTO.
- *
- * ID 표현에 TSID(Long)를 사용합니다.
+ * 사용자 응답 데이터 (Application Level).
  */
-data class UserResponse(
+data class UserResult(
     val id: Long,
     val email: String,
     val firstName: String,
@@ -20,8 +18,8 @@ data class UserResponse(
     val createdAt: Instant,
 ) {
     companion object {
-        fun from(user: User): UserResponse =
-            UserResponse(
+        fun from(user: User): UserResult =
+            UserResult(
                 id = user.id.value,
                 email = user.email.value,
                 firstName = user.name.firstName,
@@ -33,27 +31,3 @@ data class UserResponse(
             )
     }
 }
-
-/**
- * 사용자 생성 요청 DTO.
- */
-data class CreateUserRequest(
-    val email: String,
-    val firstName: String,
-    val lastName: String,
-)
-
-/**
- * 사용자 업데이트 요청 DTO.
- */
-data class UpdateUserRequest(
-    val firstName: String,
-    val lastName: String,
-)
-
-/**
- * 사용자 이메일 변경 요청 DTO.
- */
-data class ChangeEmailRequest(
-    val email: String,
-)

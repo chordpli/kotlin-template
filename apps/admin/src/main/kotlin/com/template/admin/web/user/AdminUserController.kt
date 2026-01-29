@@ -10,7 +10,7 @@ import com.template.common.security.CurrentUserId
 import com.template.common.web.version.AdminController
 import com.template.common.web.version.ApiVersionPaths
 import com.template.common.web.version.SupportedApiVersion
-import com.template.user.application.dto.UserResponse
+import com.template.user.application.dto.UserResult
 import com.template.user.application.port.input.ActivateUserCommand
 import com.template.user.application.port.input.ActivateUserUseCase
 import com.template.user.application.port.input.DeactivateUserCommand
@@ -24,13 +24,14 @@ import com.template.user.application.port.input.GetUsersUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
-import org.springframework.http.ResponseEntity
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 /**
@@ -65,12 +66,12 @@ class AdminUserController(
         @Parameter(description = "페이지네이션 커서") @RequestParam(required = false) cursor: Long?,
         @Parameter(description = "페이지 크기") @RequestParam(defaultValue = "50") limit: Int,
         @Parameter(description = "상태 필터") @RequestParam(required = false) status: String?,
-    ): ResponseEntity<Any> =
-        getUsersUseCase.execute(GetUsersQuery(cursor, limit)).toResponseEntity { page ->
+    ): CursorPageResponse<AdminUserResponse> =
+        getUsersUseCase.execute(GetUsersQuery(cursor, limit)).getOrThrow().let { page ->
             CursorPageResponse.from(
                 page = page,
                 request = CursorRequest(cursor, limit),
-                mapper = { AdminUserResponse.from(UserResponse.from(it)) },
+                mapper = { AdminUserResponse.from(UserResult.from(it)) },
             )
         }
 
@@ -78,9 +79,9 @@ class AdminUserController(
     @Operation(summary = "사용자 상세 조회 (관리자)")
     fun getUser(
         @Parameter(description = "사용자 ID") @PathVariable id: Long,
-    ): ResponseEntity<Any> =
-        getUserByIdUseCase.execute(GetUserByIdQuery(id)).toResponseEntity { user ->
-            AdminUserResponse.from(UserResponse.from(user))
+    ): AdminUserResponse =
+        getUserByIdUseCase.execute(GetUserByIdQuery(id)).getOrThrow().let { user ->
+            AdminUserResponse.from(UserResult.from(user))
         }
 
     @PostMapping("/{id}/activate")
@@ -88,15 +89,15 @@ class AdminUserController(
     fun forceActivate(
         @CurrentUserId adminId: Long,
         @PathVariable id: Long,
-    ): ResponseEntity<Any> =
-        activateUserUseCase.execute(ActivateUserCommand(id)).toResponseEntity { user ->
+    ): AdminUserResponse =
+        activateUserUseCase.execute(ActivateUserCommand(id)).getOrThrow().let { user ->
             auditEventPublisher.publishUserAction(
                 action = AuditAction.ACTIVATE,
                 userId = id,
                 performedBy = adminId,
                 details = "관리자에 의해 강제 활성화됨",
             )
-            AdminUserResponse.from(UserResponse.from(user))
+            AdminUserResponse.from(UserResult.from(user))
         }
 
     @PostMapping("/{id}/deactivate")
@@ -104,30 +105,31 @@ class AdminUserController(
     fun forceDeactivate(
         @CurrentUserId adminId: Long,
         @PathVariable id: Long,
-    ): ResponseEntity<Any> =
-        deactivateUserUseCase.execute(DeactivateUserCommand(id)).toResponseEntity { user ->
+    ): AdminUserResponse =
+        deactivateUserUseCase.execute(DeactivateUserCommand(id)).getOrThrow().let { user ->
             auditEventPublisher.publishUserAction(
                 action = AuditAction.DEACTIVATE,
                 userId = id,
                 performedBy = adminId,
                 details = "관리자에 의해 강제 비활성화됨",
             )
-            AdminUserResponse.from(UserResponse.from(user))
+            AdminUserResponse.from(UserResult.from(user))
         }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "사용자 삭제 (관리자)")
     fun deleteUser(
         @CurrentUserId adminId: Long,
         @PathVariable id: Long,
-    ): ResponseEntity<Any> {
+    ) {
         auditEventPublisher.publishUserAction(
             action = AuditAction.DELETE,
             userId = id,
             performedBy = adminId,
             details = "관리자에 의해 삭제됨",
         )
-        return deleteUserUseCase.execute(DeleteUserCommand(id)).toNoContentResponse()
+        deleteUserUseCase.execute(DeleteUserCommand(id)).getOrThrow()
     }
 }
 
@@ -148,7 +150,7 @@ data class AdminUserResponse(
     val canBeDeactivated: Boolean,
 ) {
     companion object {
-        fun from(user: UserResponse): AdminUserResponse =
+        fun from(user: UserResult): AdminUserResponse =
             AdminUserResponse(
                 id = user.id,
                 email = user.email,

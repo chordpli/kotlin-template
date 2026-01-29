@@ -4,12 +4,10 @@ import com.template.common.security.CurrentUserId
 import com.template.common.web.version.ApiVersionPaths
 import com.template.common.web.version.SupportedApiVersion
 import com.template.common.web.version.VersionedController
-import com.template.service.web.user.toNoContentResponse
-import com.template.service.web.user.toResponseEntity
-import com.template.user.application.dto.ChangeEmailRequest
-import com.template.user.application.dto.CreateUserRequest
-import com.template.user.application.dto.UpdateUserRequest
-import com.template.user.application.dto.UserResponse
+import com.template.service.web.user.dto.ChangeEmailRequest
+import com.template.service.web.user.dto.CreateUserRequest
+import com.template.service.web.user.dto.UpdateUserRequest
+import com.template.service.web.user.dto.UserResponse
 import com.template.user.application.port.input.ActivateUserCommand
 import com.template.user.application.port.input.ActivateUserUseCase
 import com.template.user.application.port.input.ChangeUserEmailCommand
@@ -26,7 +24,6 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -34,18 +31,11 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 /**
  * 사용자 명령 작업을 위한 REST 컨트롤러 (CQRS - 명령 측면).
- *
- * 다음을 포함한 모든 사용자 쓰기 작업을 처리합니다:
- * - 생성, 수정, 삭제
- * - 상태 변경 (활성화, 비활성화)
- * - 프로필 업데이트 (이메일 변경)
- *
- * RFC 7807 ProblemDetail 응답을 통한 명시적 오류 처리를 위해 Result 타입을 사용합니다.
- * CQRS 패턴에 따라 쿼리 작업과 분리되어 있습니다.
  */
 @RestController
 @RequestMapping(ApiVersionPaths.V1 + "/users")
@@ -61,10 +51,11 @@ class UserCommandController(
     override val apiVersion: SupportedApiVersion = SupportedApiVersion.V1
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "새 사용자 생성")
     fun createUser(
         @Valid @RequestBody request: CreateUserRequest,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         createUserUseCase
             .execute(
                 CreateUserCommand(
@@ -72,16 +63,26 @@ class UserCommandController(
                     firstName = request.firstName,
                     lastName = request.lastName,
                 ),
-            ).toResponseEntity(HttpStatus.CREATED) { UserResponse.from(it) }
-
-    // ========== /me 엔드포인트 (현재 사용자 작업) ==========
+            ).getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @PutMapping("/me")
     @Operation(summary = "현재 사용자 프로필 수정")
     fun updateMyProfile(
         @CurrentUserId userId: Long,
         @Valid @RequestBody request: UpdateUserRequest,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         updateUserUseCase
             .execute(
                 UpdateUserCommand(
@@ -89,39 +90,63 @@ class UserCommandController(
                     firstName = request.firstName,
                     lastName = request.lastName,
                 ),
-            ).toResponseEntity { UserResponse.from(it) }
+            ).getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @PatchMapping("/me/email")
     @Operation(summary = "현재 사용자 이메일 변경")
     fun changeMyEmail(
         @CurrentUserId userId: Long,
         @Valid @RequestBody request: ChangeEmailRequest,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         changeUserEmailUseCase
             .execute(
                 ChangeUserEmailCommand(
                     userId = userId,
                     newEmail = request.email,
                 ),
-            ).toResponseEntity { UserResponse.from(it) }
+            ).getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @DeleteMapping("/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "현재 사용자 계정 삭제")
     fun deleteMyAccount(
         @CurrentUserId userId: Long,
-    ): ResponseEntity<Any> =
+    ) {
         deleteUserUseCase
             .execute(DeleteUserCommand(userId))
-            .toNoContentResponse()
-
-    // ========== 관리자 엔드포인트 (사용자 ID 기반) ==========
+            .getOrThrow()
+    }
 
     @PutMapping("/{id}")
     @Operation(summary = "사용자 프로필 수정")
     fun updateUser(
         @PathVariable id: Long,
         @Valid @RequestBody request: UpdateUserRequest,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         updateUserUseCase
             .execute(
                 UpdateUserCommand(
@@ -129,46 +154,96 @@ class UserCommandController(
                     firstName = request.firstName,
                     lastName = request.lastName,
                 ),
-            ).toResponseEntity { UserResponse.from(it) }
+            ).getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @PatchMapping("/{id}/email")
     @Operation(summary = "사용자 이메일 변경")
     fun changeEmail(
         @PathVariable id: Long,
         @Valid @RequestBody request: ChangeEmailRequest,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         changeUserEmailUseCase
             .execute(
                 ChangeUserEmailCommand(
                     userId = id,
                     newEmail = request.email,
                 ),
-            ).toResponseEntity { UserResponse.from(it) }
+            ).getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @PostMapping("/{id}/activate")
     @Operation(summary = "사용자 계정 활성화")
     fun activateUser(
         @PathVariable id: Long,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         activateUserUseCase
             .execute(ActivateUserCommand(id))
-            .toResponseEntity { UserResponse.from(it) }
+            .getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @PostMapping("/{id}/deactivate")
     @Operation(summary = "사용자 계정 비활성화")
     fun deactivateUser(
         @PathVariable id: Long,
-    ): ResponseEntity<Any> =
+    ): UserResponse =
         deactivateUserUseCase
             .execute(DeactivateUserCommand(id))
-            .toResponseEntity { UserResponse.from(it) }
+            .getOrThrow()
+            .let { 
+                UserResponse(
+                    id = it.id.value,
+                    email = it.email.value,
+                    firstName = it.name.firstName,
+                    lastName = it.name.lastName,
+                    fullName = it.name.fullName,
+                    status = it.status,
+                    lastLoginAt = it.lastLoginAt,
+                    createdAt = it.createdAt
+                )
+            }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "사용자 삭제")
     fun deleteUser(
         @PathVariable id: Long,
-    ): ResponseEntity<Any> =
+    ) {
         deleteUserUseCase
             .execute(DeleteUserCommand(id))
-            .toNoContentResponse()
+            .getOrThrow()
+    }
 }
