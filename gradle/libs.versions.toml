@@ -36,6 +36,7 @@ jackson = "2.18.2"
 
 # API Documentation
 springdoc = "2.7.0"
+swagger-annotations = "2.2.20"
 
 # Testing
 assertj = "3.26.3"
@@ -114,6 +115,7 @@ jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-
 
 # API Documentation
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations", version.ref = "swagger-annotations" }
 
 # Testing
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
