@@ -15,6 +15,7 @@
 - **Endpoint**: `POST /users/register`
 - **인증 필요 여부**: ❌
 - **Request Body**:
+
   | 필드명 | 타입 | 필수 | 설명 |
   | :--- | :--- | :--- | :--- |
   | email | String | O | 이메일 (로그인 ID) |
@@ -42,6 +43,7 @@
 - **Endpoint**: `POST /auth/login`
 - **인증 필요 여부**: ❌
 - **Request Body**:
+
   | 필드명 | 타입 | 필수 | 설명 |
   | :--- | :--- | :--- | :--- |
   | email | String | O | 이메일 |
@@ -74,6 +76,7 @@
 - **Endpoint**: `POST /auth/logout`
 - **인증 필요 여부**: ✅ (Header: `Authorization: Bearer {AT}`)
 - **Request Body**:
+
   | 필드명 | 타입 | 필수 | 설명 |
   | :--- | :--- | :--- | :--- |
   | refreshToken | String | X | 특정 기기 로그아웃 시 필요 |
