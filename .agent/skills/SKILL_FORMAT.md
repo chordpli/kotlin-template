@@ -1,0 +1,1 @@
+../SKILL_FORMAT.md

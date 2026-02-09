@@ -434,8 +434,45 @@ Run architecture tests: `./gradlew :apps:service:test --tests "*ArchitectureTest
 
 ---
 
+## Agent Configuration (`.agent/`)
+
+This project provides dedicated AI assistant settings based on the [everything-claude-code](https://github.com/affaan-m/everything-claude-code) pattern.
+
+### Directory Structure
+
+```
+.agent/
+├── agents/           # Specialized agents (tdd-guide, architect, code-reviewer)
+├── skills/           # Workflow guides (kotlin-patterns, hexagonal-patterns)
+├── commands/         # Slash commands (/tdd, /arch-review, /domain-create)
+├── rules/            # Always-on rules (kotlin-style, hexagonal-rules, testing-rules)
+└── hooks/            # Automation hooks
+```
+
+### Quick Commands
+
+| Command | Usage | Description |
+|---------|-------|-------------|
+| `/tdd` | `/tdd "feature desc"` | Start TDD workflow |
+| `/arch-review` | `/arch-review --module user` | Review hexagonal architecture |
+| `/domain-create` | `/domain-create order` | Create new domain module |
+
+### Agents
+
+| Agent | Activation | Purpose |
+|-------|------------|---------|
+| `tdd-guide` | Feature impl, bug fix | Enforce TDD Red-Green-Refactor |
+| `architect` | New module, design discussion | Validate hexagonal architecture |
+| `code-reviewer` | PR review | Review code quality/security |
+| `build-resolver` | Build failure | Resolve Gradle build errors |
+
+**Details**: [`.agent/README.md`](.agent/README.md) reference
+
+---
+
 ## Changelog
 
+- 2026-01-21: Added `.agent/` configuration (everything-claude-code pattern)
 - 2026-01-18: Major revision with module-specific AGENTS.md linking and mandatory guidelines
 - 2026-01-18: Created sub-module AGENTS.md files (user, core, common)
 - 2024-XX-XX: Initial AGENTS.md creation
