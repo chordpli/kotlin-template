@@ -8,6 +8,7 @@ import com.template.user.domain.event.UserEmailChangedEvent
 import com.template.user.domain.event.UserStatusChangedEvent
 import com.template.user.domain.event.UserUpdatedEvent
 import com.template.user.domain.vo.Email
+import com.template.user.domain.vo.HashedPassword
 import com.template.user.domain.vo.UserName
 import com.template.user.domain.vo.UserStatus
 import org.assertj.core.api.Assertions.assertThat
@@ -25,6 +26,7 @@ class UserTest {
         User.create(
             email = Email.of(email),
             name = UserName.of(firstName, lastName),
+            passwordHash = HashedPassword.dummy(),
         )
 
     @Nested
@@ -354,8 +356,20 @@ class UserTest {
         }
 
         @Test
-        fun `should fail when not ACTIVE`() {
+        fun `should record login when PENDING_VERIFICATION`() {
             val user = createTestUser() // PENDING_VERIFICATION
+
+            val result = user.recordLogin()
+
+            assertThat(result.isSuccess).isTrue()
+            assertThat(user.lastLoginAt).isNotNull()
+        }
+
+        @Test
+        fun `should fail when INACTIVE`() {
+            val user = createTestUser()
+            user.activate()
+            user.deactivate() // INACTIVE
 
             val result = user.recordLogin()
 
@@ -389,6 +403,7 @@ class UserTest {
                     name = UserName.of("Different", "Name"),
                     status = UserStatus.ACTIVE,
                     lastLoginAt = null,
+                    passwordHash = HashedPassword.dummy(),
                     createdAt = user1.createdAt,
                 )
 
@@ -419,6 +434,7 @@ class UserTest {
                     name = UserName.of("John", "Doe"),
                     status = UserStatus.ACTIVE,
                     lastLoginAt = null,
+                    passwordHash = HashedPassword.dummy(),
                     createdAt = java.time.Instant.now(),
                 )
 

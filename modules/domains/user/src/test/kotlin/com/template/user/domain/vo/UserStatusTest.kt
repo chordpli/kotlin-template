@@ -20,7 +20,7 @@ class UserStatusTest {
         @ParameterizedTest
         @EnumSource(
             value = UserStatus::class,
-            names = ["PENDING_VERIFICATION", "INACTIVE", "SUSPENDED", "DELETED"],
+            names = ["INACTIVE", "SUSPENDED", "DELETED", "LOCKED"],
         )
         fun `non-active statuses should not allow login`(status: UserStatus) {
             assertThat(status.canLogin()).isFalse()
@@ -95,8 +95,8 @@ class UserStatusTest {
     @DisplayName("status values")
     inner class StatusValues {
         @Test
-        fun `should have 5 status values`() {
-            assertThat(UserStatus.entries).hasSize(5)
+        fun `should have 6 status values`() {
+            assertThat(UserStatus.entries).hasSize(6)
         }
 
         @Test
@@ -107,6 +107,7 @@ class UserStatusTest {
                 UserStatus.INACTIVE,
                 UserStatus.SUSPENDED,
                 UserStatus.DELETED,
+                UserStatus.LOCKED,
             )
         }
     }
@@ -118,7 +119,7 @@ class UserStatusTest {
         fun `PENDING_VERIFICATION should be initial state with limited transitions`() {
             val status = UserStatus.PENDING_VERIFICATION
 
-            assertThat(status.canLogin()).isFalse()
+            assertThat(status.canLogin()).isTrue()
             assertThat(status.canBeActivated()).isTrue()
             assertThat(status.canBeDeactivated()).isFalse()
             assertThat(status.canBeSuspended()).isFalse()
