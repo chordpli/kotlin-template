@@ -55,5 +55,6 @@ logs/
 
 ### Backups ###
 *.sql
+!**/db/migration/*.sql
 backup_*.sql
 .serena
