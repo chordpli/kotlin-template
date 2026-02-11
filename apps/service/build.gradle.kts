@@ -28,6 +28,13 @@ dependencies {
     "implementation"(libs.spring.boot.starter.security)
     "testImplementation"(libs.spring.security.test)
 
+    // JWT (JJWT)
+    "implementation"(libs.jjwt.api)
+    "runtimeOnly"(libs.jjwt.impl)
+    "runtimeOnly"(libs.jjwt.jackson)
+    "testImplementation"(libs.jjwt.impl)
+    "testImplementation"(libs.jjwt.jackson)
+
     // Spring Data & 데이터베이스
     "implementation"(libs.bundles.spring.data)
     "runtimeOnly"(libs.postgresql)

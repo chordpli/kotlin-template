@@ -23,6 +23,9 @@ dependencies {
     // Spring
     "implementation"(libs.bundles.spring.core)
     "implementation"(libs.spring.boot.starter.data.jpa)
+    "implementation"(libs.spring.boot.starter.data.redis)
+    "implementation"(libs.spring.boot.starter.security)
+    "implementation"(libs.bouncycastle)
 
     // QueryDSL
     "implementation"(libs.bundles.querydsl)

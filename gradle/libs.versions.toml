@@ -37,6 +37,12 @@ jackson = "2.18.2"
 # API Documentation
 springdoc = "2.7.0"
 
+# Security
+bouncycastle = "1.79"
+
+# JWT
+jjwt = "0.12.6"
+
 # Testing
 assertj = "3.26.3"
 junit = "5.11.4"
@@ -114,6 +120,14 @@ jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-
 
 # API Documentation
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+
+# Security (BouncyCastle - Argon2 지원)
+bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+
+# JWT (JJWT)
+jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
+jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
+jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
 
 # Testing
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
