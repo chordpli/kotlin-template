@@ -2,6 +2,7 @@ package com.template.user.adapter.output.persistence
 
 import com.template.user.domain.model.User
 import com.template.user.domain.vo.Email
+import com.template.user.domain.vo.HashedPassword
 import com.template.user.domain.vo.UserId
 import com.template.user.domain.vo.UserName
 import org.springframework.stereotype.Component
@@ -25,6 +26,10 @@ class UserMapper {
             lastName = user.name.lastName,
             status = user.status,
             lastLoginAt = user.lastLoginAt,
+            passwordHash = user.passwordHash.value,
+            role = user.role,
+            failedLoginAttempts = user.failedLoginAttempts,
+            lockedUntil = user.lockedUntil,
         )
 
     /**
@@ -39,6 +44,10 @@ class UserMapper {
         entity.lastName = user.name.lastName
         entity.status = user.status
         entity.lastLoginAt = user.lastLoginAt
+        entity.passwordHash = user.passwordHash.value
+        entity.role = user.role
+        entity.failedLoginAttempts = user.failedLoginAttempts
+        entity.lockedUntil = user.lockedUntil
         return entity
     }
 
@@ -52,6 +61,10 @@ class UserMapper {
             name = UserName.of(entity.firstName, entity.lastName),
             status = entity.status,
             lastLoginAt = entity.lastLoginAt,
+            passwordHash = HashedPassword.fromStorage(entity.passwordHash),
+            role = entity.role,
+            failedLoginAttempts = entity.failedLoginAttempts,
+            lockedUntil = entity.lockedUntil,
             createdAt = entity.createdAt,
         )
 

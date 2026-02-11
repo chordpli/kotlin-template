@@ -3,8 +3,10 @@ package com.template.test.builders
 import com.template.common.id.TsidGenerator
 import com.template.user.domain.model.User
 import com.template.user.domain.vo.Email
+import com.template.user.domain.vo.HashedPassword
 import com.template.user.domain.vo.UserId
 import com.template.user.domain.vo.UserName
+import com.template.user.domain.vo.UserRole
 import com.template.user.domain.vo.UserStatus
 import java.time.Instant
 
@@ -27,6 +29,10 @@ class UserBuilder {
     private var lastName: String = "Doe"
     private var status: UserStatus = UserStatus.ACTIVE
     private var lastLoginAt: Instant? = null
+    private var passwordHash: HashedPassword = HashedPassword.dummy()
+    private var role: UserRole = UserRole.USER
+    private var failedLoginAttempts: Int = 0
+    private var lockedUntil: Instant? = null
     private var createdAt: Instant = Instant.now()
 
     fun withId(id: Long) = apply { this.id = id }
@@ -61,6 +67,14 @@ class UserBuilder {
 
     fun withCreatedAt(createdAt: Instant) = apply { this.createdAt = createdAt }
 
+    fun withPasswordHash(passwordHash: HashedPassword) = apply { this.passwordHash = passwordHash }
+
+    fun withRole(role: UserRole) = apply { this.role = role }
+
+    fun withFailedLoginAttempts(count: Int) = apply { this.failedLoginAttempts = count }
+
+    fun withLockedUntil(lockedUntil: Instant?) = apply { this.lockedUntil = lockedUntil }
+
     fun active() = withStatus(UserStatus.ACTIVE)
 
     fun inactive() = withStatus(UserStatus.INACTIVE)
@@ -70,6 +84,8 @@ class UserBuilder {
     fun suspended() = withStatus(UserStatus.SUSPENDED)
 
     fun deleted() = withStatus(UserStatus.DELETED)
+
+    fun locked() = withStatus(UserStatus.LOCKED)
 
     fun loggedIn() =
         apply {
@@ -83,6 +99,10 @@ class UserBuilder {
             name = UserName.of(firstName, lastName),
             status = status,
             lastLoginAt = lastLoginAt,
+            passwordHash = passwordHash,
+            role = role,
+            failedLoginAttempts = failedLoginAttempts,
+            lockedUntil = lockedUntil,
             createdAt = createdAt,
         )
 

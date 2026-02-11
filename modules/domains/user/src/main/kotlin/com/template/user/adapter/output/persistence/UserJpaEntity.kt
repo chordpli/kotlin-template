@@ -1,5 +1,6 @@
 package com.template.user.adapter.output.persistence
 
+import com.template.user.domain.vo.UserRole
 import com.template.user.domain.vo.UserStatus
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -50,6 +51,15 @@ class UserJpaEntity(
     var status: UserStatus = UserStatus.PENDING_VERIFICATION,
     @Column
     var lastLoginAt: Instant? = null,
+    @Column(name = "password_hash", nullable = false)
+    var passwordHash: String = "",
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    var role: UserRole = UserRole.USER,
+    @Column(name = "failed_login_attempts", nullable = false)
+    var failedLoginAttempts: Int = 0,
+    @Column(name = "locked_until")
+    var lockedUntil: Instant? = null,
 ) {
     // 감사 필드
     @CreatedDate
