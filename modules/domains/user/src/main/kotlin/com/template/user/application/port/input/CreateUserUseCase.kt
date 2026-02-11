@@ -13,6 +13,7 @@ data class CreateUserCommand(
     val email: String,
     val firstName: String,
     val lastName: String,
+    val password: String = "",
 ) : Command {
     init {
         require(email.isNotBlank()) { "Email is required" }

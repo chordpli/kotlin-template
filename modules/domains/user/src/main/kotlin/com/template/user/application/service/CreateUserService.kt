@@ -4,10 +4,12 @@ import com.template.common.result.Result
 import com.template.core.application.port.output.EventPublisher
 import com.template.user.application.port.input.CreateUserCommand
 import com.template.user.application.port.input.CreateUserUseCase
+import com.template.user.application.port.output.PasswordEncoderPort
 import com.template.user.application.port.output.UserRepositoryPort
 import com.template.user.domain.error.UserError
 import com.template.user.domain.model.User
 import com.template.user.domain.vo.Email
+import com.template.user.domain.vo.HashedPassword
 import com.template.user.domain.vo.UserName
 import io.github.oshai.kotlinlogging.KotlinLogging
 
@@ -25,6 +27,7 @@ private val logger = KotlinLogging.logger {}
 class CreateUserService(
     userRepository: UserRepositoryPort,
     eventPublisher: EventPublisher,
+    private val passwordEncoder: PasswordEncoderPort,
 ) : AbstractUserCommandService(userRepository, eventPublisher),
     CreateUserUseCase {
     override fun execute(command: CreateUserCommand): Result<User, UserError> {
@@ -36,10 +39,13 @@ class CreateUserService(
             return Result.failure(UserError.DuplicateEmail(email))
         }
 
+        val hashedPassword = HashedPassword.of(passwordEncoder.encode(command.password))
+
         val user =
             User.create(
                 email = email,
                 name = UserName.of(command.firstName, command.lastName),
+                passwordHash = hashedPassword,
             )
 
         return Result.success(saveAndPublishEvents(user)).also {
