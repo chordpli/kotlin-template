@@ -96,3 +96,34 @@ class UserStatusChangedEvent(
 class UserDeletedEvent(
     val userId: UserId,
 ) : UserEvent(userId)
+
+/**
+ * 사용자가 로그인에 성공할 때 발행되는 이벤트.
+ */
+class UserLoggedInEvent(
+    val userId: UserId,
+    val deviceInfo: String?,
+) : UserEvent(userId)
+
+/**
+ * 사용자가 로그아웃할 때 발행되는 이벤트.
+ */
+class UserLoggedOutEvent(
+    val userId: UserId,
+    val allDevices: Boolean,
+) : UserEvent(userId)
+
+/**
+ * 로그인 실패 초과로 계정이 잠길 때 발행되는 이벤트.
+ */
+class UserLockedEvent(
+    val userId: UserId,
+    val failedAttempts: Int,
+) : UserEvent(userId)
+
+/**
+ * 사용자가 비밀번호를 변경할 때 발행되는 이벤트.
+ */
+class UserPasswordChangedEvent(
+    val userId: UserId,
+) : UserEvent(userId)

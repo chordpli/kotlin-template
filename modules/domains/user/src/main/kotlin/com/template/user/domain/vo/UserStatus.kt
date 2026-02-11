@@ -25,17 +25,24 @@ enum class UserStatus {
     SUSPENDED,
 
     /**
+     * 로그인 시도 초과로 계정이 잠김.
+     */
+    LOCKED,
+
+    /**
      * 사용자 계정이 영구적으로 삭제됨.
      */
     DELETED,
 
     ;
 
-    fun canLogin(): Boolean = this == ACTIVE
+    fun canLogin(): Boolean = this in listOf(ACTIVE, PENDING_VERIFICATION)
 
     fun canBeActivated(): Boolean = this in listOf(PENDING_VERIFICATION, INACTIVE)
 
     fun canBeDeactivated(): Boolean = this == ACTIVE
 
     fun canBeSuspended(): Boolean = this in listOf(ACTIVE, INACTIVE)
+
+    fun canBeUnlocked(): Boolean = this == LOCKED
 }
