@@ -2,6 +2,7 @@ package com.template.service.config.user
 
 import com.template.core.application.port.output.EventPublisher
 import com.template.user.application.port.input.ActivateUserUseCase
+import com.template.user.application.port.input.AuthenticateUseCase
 import com.template.user.application.port.input.ChangeUserEmailUseCase
 import com.template.user.application.port.input.CreateUserUseCase
 import com.template.user.application.port.input.DeactivateUserUseCase
@@ -9,9 +10,15 @@ import com.template.user.application.port.input.DeleteUserUseCase
 import com.template.user.application.port.input.GetUserByEmailUseCase
 import com.template.user.application.port.input.GetUserByIdUseCase
 import com.template.user.application.port.input.GetUsersUseCase
+import com.template.user.application.port.input.LogoutUseCase
+import com.template.user.application.port.input.RefreshTokenUseCase
 import com.template.user.application.port.input.UpdateUserUseCase
+import com.template.user.application.port.output.PasswordEncoderPort
+import com.template.user.application.port.output.RefreshTokenCachePort
+import com.template.user.application.port.output.TokenProviderPort
 import com.template.user.application.port.output.UserRepositoryPort
 import com.template.user.application.service.ActivateUserService
+import com.template.user.application.service.AuthenticateService
 import com.template.user.application.service.ChangeUserEmailService
 import com.template.user.application.service.CreateUserService
 import com.template.user.application.service.DeactivateUserService
@@ -19,6 +26,8 @@ import com.template.user.application.service.DeleteUserService
 import com.template.user.application.service.GetUserByEmailService
 import com.template.user.application.service.GetUserByIdService
 import com.template.user.application.service.GetUsersService
+import com.template.user.application.service.LogoutService
+import com.template.user.application.service.RefreshTokenService
 import com.template.user.application.service.UpdateUserService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -44,7 +53,8 @@ class UserServiceConfig {
     fun createUserUseCase(
         userRepository: UserRepositoryPort,
         eventPublisher: EventPublisher,
-    ): CreateUserUseCase = CreateUserService(userRepository, eventPublisher)
+        passwordEncoder: PasswordEncoderPort,
+    ): CreateUserUseCase = CreateUserService(userRepository, eventPublisher, passwordEncoder)
 
     @Bean
     fun updateUserUseCase(
@@ -88,4 +98,29 @@ class UserServiceConfig {
 
     @Bean
     fun getUsersUseCase(userRepository: UserRepositoryPort): GetUsersUseCase = GetUsersService(userRepository)
+
+    // ===========================================
+    // 인증 유스케이스
+    // ===========================================
+
+    @Bean
+    fun authenticateUseCase(
+        userRepository: UserRepositoryPort,
+        passwordEncoder: PasswordEncoderPort,
+        tokenProvider: TokenProviderPort,
+        refreshTokenCache: RefreshTokenCachePort,
+    ): AuthenticateUseCase = AuthenticateService(userRepository, passwordEncoder, tokenProvider, refreshTokenCache)
+
+    @Bean
+    fun refreshTokenUseCase(
+        userRepository: UserRepositoryPort,
+        tokenProvider: TokenProviderPort,
+        refreshTokenCache: RefreshTokenCachePort,
+    ): RefreshTokenUseCase = RefreshTokenService(userRepository, tokenProvider, refreshTokenCache)
+
+    @Bean
+    fun logoutUseCase(
+        tokenProvider: TokenProviderPort,
+        refreshTokenCache: RefreshTokenCachePort,
+    ): LogoutUseCase = LogoutService(tokenProvider, refreshTokenCache)
 }

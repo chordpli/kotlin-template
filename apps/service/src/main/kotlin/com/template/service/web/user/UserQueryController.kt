@@ -57,7 +57,7 @@ class UserQueryController(
         getUserByIdUseCase
             .execute(GetUserByIdQuery(id))
             .getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -66,7 +66,7 @@ class UserQueryController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -83,7 +83,7 @@ class UserQueryController(
                 CursorPageResponse.from(
                     page = page,
                     request = CursorRequest(cursor, limit),
-                    mapper = { 
+                    mapper = {
                         UserResponse(
                             id = it.id.value,
                             email = it.email.value,
@@ -92,7 +92,7 @@ class UserQueryController(
                             fullName = it.name.fullName,
                             status = it.status,
                             lastLoginAt = it.lastLoginAt,
-                            createdAt = it.createdAt
+                            createdAt = it.createdAt,
                         )
                     },
                 )

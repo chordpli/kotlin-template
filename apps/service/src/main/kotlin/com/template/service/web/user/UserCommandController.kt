@@ -60,11 +60,12 @@ class UserCommandController(
             .execute(
                 CreateUserCommand(
                     email = request.email,
+                    password = request.password,
                     firstName = request.firstName,
                     lastName = request.lastName,
                 ),
             ).getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -73,7 +74,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -91,7 +92,7 @@ class UserCommandController(
                     lastName = request.lastName,
                 ),
             ).getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -100,7 +101,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -117,7 +118,7 @@ class UserCommandController(
                     newEmail = request.email,
                 ),
             ).getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -126,7 +127,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -155,7 +156,7 @@ class UserCommandController(
                     lastName = request.lastName,
                 ),
             ).getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -164,7 +165,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -181,7 +182,7 @@ class UserCommandController(
                     newEmail = request.email,
                 ),
             ).getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -190,7 +191,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -202,7 +203,7 @@ class UserCommandController(
         activateUserUseCase
             .execute(ActivateUserCommand(id))
             .getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -211,7 +212,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
@@ -223,7 +224,7 @@ class UserCommandController(
         deactivateUserUseCase
             .execute(DeactivateUserCommand(id))
             .getOrThrow()
-            .let { 
+            .let {
                 UserResponse(
                     id = it.id.value,
                     email = it.email.value,
@@ -232,7 +233,7 @@ class UserCommandController(
                     fullName = it.name.fullName,
                     status = it.status,
                     lastLoginAt = it.lastLoginAt,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
                 )
             }
 
