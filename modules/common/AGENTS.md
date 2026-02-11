@@ -30,6 +30,7 @@ Provides:
 
   Security:
     - CurrentUser: 현재 사용자 정보
+    - MaskingUtils: 개인정보 마스킹 (이메일, 전화번호, 이름)
 ```
 
 ## 디렉토리 구조
@@ -50,7 +51,8 @@ modules/common/
     ├── audit/
     │   └── ...                  # 감사 로그
     └── security/
-        └── CurrentUser.kt       # 현재 사용자
+        ├── CurrentUser.kt       # 현재 사용자
+        └── MaskingUtils.kt      # 개인정보 마스킹 유틸
 ```
 
 ## 주요 파일들과 특징

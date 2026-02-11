@@ -19,9 +19,14 @@ Architecture:
 
 Key Responsibilities:
   - 사용자 생성, 조회, 수정, 삭제 (CRUD)
-  - 상태 전이 관리 (PENDING → ACTIVE → INACTIVE/SUSPENDED/DELETED)
+  - 상태 전이 관리 (PENDING → ACTIVE → INACTIVE/SUSPENDED/LOCKED/DELETED)
   - 이메일 중복 검증
   - 도메인 이벤트 발행
+  - 인증 (로그인/로그아웃/토큰 갱신) - Member C (Gatekeeper)
+  - 비밀번호 해싱 (Argon2id)
+  - JWT RS256 토큰 발급/검증
+  - Refresh Token Rotation (Redis)
+  - 계정 잠금 (Brute Force 방어)
 ```
 
 ## 디렉토리 구조
@@ -36,41 +41,85 @@ modules/domains/user/
 │   │   │   ├── UserId.kt          # TSID 기반 ID (@JvmInline)
 │   │   │   ├── Email.kt           # 이메일 검증
 │   │   │   ├── UserName.kt        # 이름 (firstName + lastName)
-│   │   │   └── UserStatus.kt      # 상태 머신 (enum)
+│   │   │   ├── UserStatus.kt      # 상태 머신 (enum) - LOCKED 포함
+│   │   │   ├── HashedPassword.kt  # 해시 비밀번호 VO (toString=[PROTECTED])
+│   │   │   └── UserRole.kt        # USER/ADMIN 역할 enum
 │   │   ├── event/
 │   │   │   ├── UserEvent.kt       # 도메인 이벤트들 (sealed class)
+│   │   │   │   ├── UserCreated/Updated/EmailChanged/StatusChanged/Deleted
+│   │   │   │   ├── UserLoggedInEvent      # 로그인 성공
+│   │   │   │   ├── UserLoggedOutEvent     # 로그아웃
+│   │   │   │   ├── UserLockedEvent        # 계정 잠금
+│   │   │   │   └── UserPasswordChangedEvent  # 비밀번호 변경
 │   │   │   └── UserEventUpcasters.kt  # 이벤트 버전 마이그레이션
-│   │   └── error/
-│   │       └── UserError.kt       # 도메인 에러 (sealed interface)
+│   │   ├── error/
+│   │   │   ├── UserError.kt       # 사용자 도메인 에러 (sealed interface)
+│   │   │   └── AuthError.kt       # 인증 에러 (sealed interface)
+│   │   │       ├── InvalidCredentials  # User Enumeration 방지
+│   │   │       ├── AccountLocked / LoginNotAllowed
+│   │   │       ├── TokenExpired / InvalidToken
+│   │   │       ├── RefreshTokenNotFound / RefreshTokenExpired
+│   │   │       └── WeakPassword / AccessDenied
+│   │   └── model/
+│   │       ├── User.kt            # AggregateRoot + 인증 비즈니스 로직
+│   │       └── RefreshToken.kt    # Refresh Token 도메인 모델 (data class)
 │   │
 │   ├── application/               # 유스케이스 레이어
 │   │   ├── port/
 │   │   │   ├── input/             # UseCase 인터페이스들
 │   │   │   │   ├── CreateUserUseCase.kt
-│   │   │   │   ├── GetUserUseCase.kt
+│   │   │   │   ├── AuthenticateUseCase.kt   # 로그인
+│   │   │   │   ├── RefreshTokenUseCase.kt   # 토큰 갱신
+│   │   │   │   ├── LogoutUseCase.kt         # 로그아웃
 │   │   │   │   └── ...
-│   │   │   └── output/            # Repository Port들
+│   │   │   └── output/            # 아웃풋 포트들
 │   │   │       ├── UserRepositoryPort.kt
-│   │   │       └── UserReadRepositoryPort.kt
-│   │   ├── service/               # UseCase 구현체들 (@Service 허용)
-│   │   │   ├── AbstractUserCommandService.kt  # 공통 템플릿
-│   │   │   ├── CreateUserService.kt
-│   │   │   ├── GetUserByIdService.kt
+│   │   │       ├── PasswordEncoderPort.kt     # 비밀번호 해싱 추상화
+│   │   │       ├── TokenProviderPort.kt       # JWT 생성/검증 추상화
+│   │   │       └── RefreshTokenCachePort.kt   # Redis Refresh Token 캐시
+│   │   ├── service/               # UseCase 구현체들
+│   │   │   ├── AbstractUserCommandService.kt
+│   │   │   ├── CreateUserService.kt           # + PasswordEncoderPort 의존
+│   │   │   ├── AuthenticateService.kt         # 로그인 (TODO)
+│   │   │   ├── RefreshTokenService.kt         # 토큰 갱신 (TODO)
+│   │   │   ├── LogoutService.kt               # 로그아웃 (TODO)
 │   │   │   └── ...
 │   │   ├── query/
 │   │   │   └── UserReadModel.kt   # CQRS 읽기 모델
 │   │   └── dto/
-│   │       └── UserDto.kt         # API 응답 DTO
+│   │       ├── UserDto.kt         # API 응답 DTO
+│   │       └── AuthDto.kt         # 인증 DTO (LoginRequest, TokenResponse 등)
 │   │
-│   └── adapter/output/persistence/  # JPA 어댑터
-│       ├── UserJpaEntity.kt       # JPA Entity (JpaEntity 접미사 필수!)
-│       ├── UserJpaRepository.kt   # Spring Data JPA
-│       ├── UserMapper.kt          # Domain ↔ JPA 변환
-│       └── UserRepositoryAdapter.kt  # Port 구현체
+│   └── adapter/output/
+│       ├── persistence/           # JPA 어댑터
+│       │   ├── UserJpaEntity.kt   # + passwordHash, role, failedLoginAttempts, lockedUntil
+│       │   ├── UserJpaRepository.kt
+│       │   ├── UserMapper.kt      # + 인증 필드 매핑
+│       │   └── UserRepositoryAdapter.kt
+│       ├── security/              # 보안 어댑터
+│       │   └── Argon2PasswordEncoderAdapter.kt  # Argon2id 해싱 (TODO)
+│       └── cache/                 # 캐시 어댑터
+│           └── RedisRefreshTokenCacheAdapter.kt  # Redis 캐시 (TODO)
 │
 └── src/test/kotlin/com/template/user/
-    ├── domain/model/UserTest.kt   # 도메인 로직 단위 테스트
-    └── domain/vo/                 # Value Object 테스트들
+    ├── domain/
+    │   ├── model/
+    │   │   ├── UserTest.kt            # 기존 도메인 테스트
+    │   │   ├── UserAuthTest.kt        # 인증 비즈니스 로직 테스트 (TODO)
+    │   │   └── RefreshTokenTest.kt    # RefreshToken 모델 테스트 (TODO)
+    │   ├── vo/
+    │   │   ├── HashedPasswordTest.kt  # 해시 비밀번호 VO 테스트
+    │   │   └── UserRoleTest.kt        # 역할 enum 테스트 (TODO)
+    │   ├── error/
+    │   │   └── AuthErrorTest.kt       # 인증 에러 테스트 (TODO)
+    │   └── event/
+    │       └── AuthEventTest.kt       # 인증 이벤트 테스트 (TODO)
+    ├── application/service/
+    │   ├── AuthenticateServiceTest.kt     # 로그인 서비스 테스트 (TODO)
+    │   ├── RefreshTokenServiceTest.kt     # 토큰 갱신 서비스 테스트 (TODO)
+    │   └── LogoutServiceTest.kt           # 로그아웃 서비스 테스트 (TODO)
+    └── adapter/output/security/
+        └── Argon2PasswordEncoderAdapterTest.kt  # 해싱 어댑터 테스트 (TODO)
 ```
 
 ## 주요 파일들과 특징
@@ -82,47 +131,42 @@ User 도메인의 핵심이에요. **모든 비즈니스 로직**이 여기에 �
 ```kotlin
 class User private constructor(  // private 생성자!
     override val id: UserId,
-    email: Email,
-    name: UserName,
-    status: UserStatus,
-    // ...
+    _email: Email,
+    _name: UserName,
+    _status: UserStatus,
+    _lastLoginAt: Instant?,
+    _passwordHash: HashedPassword,    // 인증용 필드
+    _role: UserRole,                  // 역할
+    _failedLoginAttempts: Int,        // 실패 횟수
+    _lockedUntil: Instant?,           // 잠금 해제 시간
+    val createdAt: Instant,
 ) : AbstractAggregateRoot<UserId>() {
 
-    // 팩토리 메서드로만 생성 가능
     companion object {
-        fun create(email: Email, name: UserName): User {
-            val user = User(
-                id = UserId.generate(),
-                email = email,
-                name = name,
-                status = UserStatus.PENDING_VERIFICATION,
-            )
-            user.registerEvent(UserCreatedEvent(...))  // 이벤트 등록!
-            return user
-        }
+        const val MAX_FAILED_LOGIN_ATTEMPTS = 5
+        const val LOCK_DURATION_MINUTES = 30L
 
-        // DB에서 복원할 때 사용 (이벤트 발행 안 함)
-        fun reconstitute(...): User = User(...)
+        // 새 사용자 생성 (이벤트 O)
+        fun create(email, name, passwordHash, role = USER): User
+        // DB에서 복원 (이벤트 X) - 인증 필드 기본값 있음
+        fun reconstitute(..., passwordHash, role = USER,
+            failedLoginAttempts = 0, lockedUntil = null, ...): User
     }
 
-    // 비즈니스 메서드는 Result 반환
-    fun activate(): Result<User, UserError> {
-        if (!status.canBeActivated()) {
-            return Result.failure(UserError.InvalidStatusTransition(...))
-        }
-        val oldStatus = status
-        this.status = UserStatus.ACTIVE
-        registerEvent(UserStatusChangedEvent(id, oldStatus, status))
-        return Result.success(this)
-    }
+    // 인증 비즈니스 로직
+    fun canLogin(): Result<Unit, AuthError>          // 상태+잠금 확인, 자동 해제 포함
+    fun recordLoginSuccess(deviceInfo?)               // 실패 횟수 초기화, 이벤트 발행
+    fun recordLoginFailure()                          // 실패 횟수 증가, 5회 초과 시 LOCKED
+    fun changePassword(newPasswordHash: HashedPassword)  // 비밀번호 변경
 }
 ```
 
 **핵심 패턴:**
 - Private 생성자 + `create()` / `reconstitute()` 팩토리
 - 상태 변경 시 `registerEvent()` 호출
-- 실패 가능한 작업은 `Result<T, UserError>` 반환
+- 실패 가능한 작업은 `Result<T, UserError>` 또는 `Result<T, AuthError>` 반환
 - 검증 로직은 도메인 내부에!
+- `canLogin()` + `recordLoginSuccess/Failure()` 로 인증 로직이 도메인에 캡슐화됨
 
 ### UserStatus.kt (상태 머신)
 
@@ -132,19 +176,20 @@ enum class UserStatus {
     ACTIVE,                // 정상 사용 가능
     INACTIVE,              // 비활성화 (사용자 요청)
     SUSPENDED,             // 정책 위반으로 정지
+    LOCKED,                // 로그인 실패 초과로 잠김 (30분)
     DELETED;               // 소프트 삭제
 
-    fun canLogin(): Boolean = this == ACTIVE
-
-    fun canBeActivated(): Boolean = this in setOf(PENDING_VERIFICATION, INACTIVE)
-
+    fun canLogin(): Boolean = this in listOf(ACTIVE, PENDING_VERIFICATION)
+    fun canBeActivated(): Boolean = this in listOf(PENDING_VERIFICATION, INACTIVE)
     fun canBeDeactivated(): Boolean = this == ACTIVE
-
-    fun canBeSuspended(): Boolean = this in setOf(ACTIVE, INACTIVE)
+    fun canBeSuspended(): Boolean = this in listOf(ACTIVE, INACTIVE)
+    fun canBeUnlocked(): Boolean = this == LOCKED
 }
 ```
 
 **상태 전이 규칙은 enum 내부에** 정의해서 일관성을 유지해요.
+- `canLogin()`: ACTIVE + PENDING_VERIFICATION 모두 로그인 가능 (스펙 요구사항)
+- `LOCKED`: 5회 실패 시 자동 잠금, 30분 후 `canLogin()` 호출 시 자동 해제
 
 ### UserError.kt (도메인 에러)
 
@@ -402,11 +447,94 @@ value class Email(override val value: String) : SingleValueObject<String> {
 - 검증은 Value Object 생성 시점에 한 번만
 - "Always Valid" 원칙 - 생성된 객체는 항상 유효
 
+### 교훈 4: User.create() 시그니처 변경 시 하위 호환성
+
+**문제 상황**:
+- 인증 필드(`passwordHash`, `role` 등)를 User에 추가하면서 `create()`와 `reconstitute()` 시그니처가 변경됨
+- 기존 `CreateUserService`, `UserTest`, `UserMapper` 등이 모두 컴파일 에러 발생
+
+**해결**:
+1. `reconstitute()`의 인증 필드에 기본값 부여: `role = UserRole.USER`, `failedLoginAttempts = 0`, `lockedUntil = null`
+2. `create()`의 `passwordHash`는 필수 - 기존 테스트에서 `HashedPassword.dummy()` 사용
+3. `CreateUserService`에 `PasswordEncoderPort` 의존성 추가
+4. `UserServiceConfig` Bean 정의 업데이트
+
+**기억해야 할 원칙**:
+- Aggregate에 필드 추가 시 `reconstitute()`는 기본값으로 하위 호환
+- 테스트 헬퍼에 `HashedPassword.dummy()` 활용
+- `UserMapper.toDomain()`도 반드시 함께 수정
+
+### 교훈 5: UseCase 인터페이스의 메서드 이름은 execute()
+
+**문제 상황**:
+- 인증 서비스를 `override fun invoke()`로 작성 → 컴파일 에러
+
+**올바른 접근**:
+```kotlin
+// ❌ invoke() - UseCase 인터페이스에 없음
+override fun invoke(command: AuthenticateCommand): Result<...>
+
+// ✅ execute() - UseCase 인터페이스에 정의됨
+override fun execute(command: AuthenticateCommand): Result<...>
+```
+
+### 교훈 6: canLogin() 변경으로 기존 테스트 깨짐
+
+**문제 상황**:
+- `canLogin()`이 `ACTIVE`만 허용 → `ACTIVE + PENDING_VERIFICATION` 허용으로 변경
+- 기존 `UserTest.recordLogin()` 테스트 중 `PENDING_VERIFICATION에서 실패해야 함` 테스트가 깨짐
+
+**해결**:
+- 테스트를 `should fail when not ACTIVE` → `should record login when PENDING_VERIFICATION` + `should fail when INACTIVE`로 분리
+
+## 인증 시스템 아키텍처 (Member C)
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Web Layer (apps/service)               │
+│  AuthController → AuthenticateUseCase / RefreshTokenUseCase │
+│  JwtAuthenticationFilter → TokenProviderPort                │
+│  SecurityConfig (endpoint 보안 설정)                         │
+├─────────────────────────────────────────────────────────────┤
+│                    Application Layer                         │
+│  AuthenticateService  → PasswordEncoderPort + TokenProvider │
+│  RefreshTokenService  → TokenProviderPort + RefreshTokenCache│
+│  LogoutService        → RefreshTokenCachePort               │
+├─────────────────────────────────────────────────────────────┤
+│                     Domain Layer (순수 Kotlin)               │
+│  User (canLogin, recordLoginSuccess/Failure, changePassword)│
+│  RefreshToken (create, rotateFrom, isExpired)               │
+│  AuthError (InvalidCredentials, AccountLocked, ...)         │
+├─────────────────────────────────────────────────────────────┤
+│                    Adapter Layer                             │
+│  Argon2PasswordEncoderAdapter → PasswordEncoderPort         │
+│  JwtTokenProviderAdapter      → TokenProviderPort           │
+│  RedisRefreshTokenCacheAdapter → RefreshTokenCachePort      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 보안 테스트 매핑 (SEC-XX → 파일)
+
+| SEC ID | 시나리오 | 관련 파일 |
+|--------|----------|-----------|
+| SEC-01 | 평문 비밀번호 저장 금지 | `Argon2PasswordEncoderAdapterTest` |
+| SEC-04,05 | User Enumeration 방지 | `AuthenticateServiceTest`, `AuthError.InvalidCredentials` |
+| SEC-06 | 5회 실패 → 계정 잠금 | `UserAuthTest.recordLoginFailure()` |
+| SEC-07 | 잠긴 계정 로그인 거부 | `UserAuthTest.canLogin()` |
+| SEC-08 | 30분 후 자동 해제 | `UserAuthTest.canLogin()` |
+| SEC-09 | 만료된 Access Token | `JwtTokenProviderAdapterTest` |
+| SEC-10 | 조작된 서명 | `JwtTokenProviderAdapterTest` |
+| SEC-11 | None 알고리즘 공격 | `JwtTokenProviderAdapterTest` |
+| SEC-13 | Token Rotation | `RefreshTokenServiceTest` |
+| SEC-14 | Replay Attack 방어 | `RefreshTokenServiceTest` |
+| SEC-16 | API 응답 마스킹 | `MaskingUtilsTest` |
+
 ## 변경 히스토리
 
 | 날짜 | 변경 내용 | 영향 |
 |------|----------|------|
 | 2025-01-18 | AGENTS.md 초기 작성 | 문서화 |
+| 2026-02-09 | Member C 인증 시스템 추가 | 인증 VO/에러/이벤트/포트/서비스/어댑터 |
 
 ## 관련 문서
 
